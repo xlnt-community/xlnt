@@ -608,7 +608,7 @@ range_reference worksheet::calculate_dimension(bool skip_null, bool skip_row_pro
     // return range_reference(lowest_column(), lowest_row_or_props(),
     //                        highest_column(), highest_row_or_props());
     //
-    if (d_->cell_map_.empty() && d_->row_properties_.empty())
+    if (d_->cell_map_.empty() && (skip_row_props || d_->row_properties_.empty()))
     {
         return range_reference(constants::min_column(), constants::min_row(),
             constants::min_column(), constants::min_row());
