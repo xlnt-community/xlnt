@@ -35,11 +35,11 @@ std::vector<std::uint8_t> transform(const std::vector<std::uint8_t> &input,
     if (input.empty()) return {};
     if (offset > input.size() || (input.size() - offset) % 16 != 0 || input.size() - offset > static_cast<std::size_t>(std::numeric_limits<int>::max()))
     {
-        throw xlnt::invalid_parameter("Invalid AES input length or offset");
+        throw xlnt::invalid_parameter("Invalid AES input length or offset (input length = " + std::to_string(input.size()) + ", offset = " + std::to_string(offset) + ")");
     }
     if (iv && iv->size() != 16)
     {
-        throw xlnt::invalid_parameter("Invalid AES IV length");
+        throw xlnt::invalid_parameter("Invalid AES IV length (expected 16, got " + std::to_string(iv->size()) + ")");
     }
 
     const EVP_CIPHER *cipher = nullptr;
@@ -55,7 +55,7 @@ std::vector<std::uint8_t> transform(const std::vector<std::uint8_t> &input,
         cipher = iv ? EVP_aes_256_cbc() : EVP_aes_256_ecb();
         break;
     default:
-        throw xlnt::invalid_parameter("Invalid AES key length");
+        throw xlnt::invalid_parameter("Invalid AES key length (expected 16, 24 or 32, but got " + std::to_string(key.size()) + ")");
     }
     std::unique_ptr<EVP_CIPHER_CTX, decltype(&EVP_CIPHER_CTX_free)>
         context(EVP_CIPHER_CTX_new(), EVP_CIPHER_CTX_free);
