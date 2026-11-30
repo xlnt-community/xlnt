@@ -2,7 +2,7 @@ FROM gcc:16.2
 
 # 1. Install CMake
 
-ARG CMAKE_VERSION=4.3.1
+ARG CMAKE_VERSION=4.5.1
 
 WORKDIR /tmp/
 RUN wget https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}.tar.gz

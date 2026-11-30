@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.1...4.3)
+cmake_minimum_required(VERSION 3.1...4.5)
 project(xlnt.benchmarks)
 
 set(CMAKE_CXX_STANDARD ${XLNT_CXX_LANG})
