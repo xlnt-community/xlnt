@@ -22,8 +22,10 @@
 // @license: http://www.opensource.org/licenses/mit-license.php
 // @author: see AUTHORS file
 
-#include <helpers/test_suite.hpp>
+#include <xlnt/workbook/workbook.hpp>
 #include <xlnt/worksheet/page_setup.hpp>
+#include <xlnt/worksheet/worksheet.hpp>
+#include <helpers/test_suite.hpp>
 
 class page_setup_test_suite : public test_suite
 {
@@ -31,6 +33,7 @@ public:
     page_setup_test_suite()
     {
         register_test(test_properties);
+        register_test(test_fit_to_page_round_trip);
     }
 
     void test_properties()
@@ -73,13 +76,33 @@ public:
         ps.fit_to_page(true);
         xlnt_assert(ps.fit_to_page());
 
-        xlnt_assert(!ps.fit_to_height());
-        ps.fit_to_height(true);
         xlnt_assert(ps.fit_to_height());
+        ps.fit_to_height(false);
+        xlnt_assert(!ps.fit_to_height());
 
-        xlnt_assert(!ps.fit_to_width());
-        ps.fit_to_width(true);
         xlnt_assert(ps.fit_to_width());
+        ps.fit_to_width(false);
+        xlnt_assert(!ps.fit_to_width());
+    }
+
+    void test_fit_to_page_round_trip()
+    {
+        xlnt::workbook wb;
+        xlnt::page_setup ps;
+        ps.fit_to_page(true);
+        ps.fit_to_height(false);
+        wb.active_sheet().page_setup(ps);
+
+        std::vector<std::uint8_t> data;
+        wb.save(data);
+        xlnt::workbook loaded;
+        loaded.load(data);
+
+        xlnt_assert(loaded.active_sheet().has_page_setup());
+        xlnt::page_setup ps2 = loaded.active_sheet().page_setup();
+        xlnt_assert(ps2.fit_to_page());
+        xlnt_assert(ps2.fit_to_width());
+        xlnt_assert(!ps2.fit_to_height());
     }
 };
 static page_setup_test_suite x;

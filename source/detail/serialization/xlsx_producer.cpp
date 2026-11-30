@@ -2338,10 +2338,11 @@ void xlsx_producer::write_worksheet(const relationship &rel)
         write_attribute(xml::qname(xmlns_mc, "Ignorable"), "x14ac");
     }
 
-    if (ws.d_->sheet_properties_.is_set())
+    // fitToPage is written to sheetPr/pageSetUpPr, so sheetPr is also needed if only fitToPage is set
+    if (ws.d_->sheet_properties_.is_set() || (ws.has_page_setup() && ws.page_setup().fit_to_page()))
     {
         write_start_element(xmlns, "sheetPr");
-        auto &props = ws.d_->sheet_properties_.get();
+        const sheet_pr props = ws.d_->sheet_properties_.is_set() ? ws.d_->sheet_properties_.get() : sheet_pr();
         if (props.sync_horizontal.is_set())
         {
             write_attribute("syncHorizontal", props.sync_horizontal.get());
@@ -3025,8 +3026,16 @@ void xlsx_producer::write_worksheet(const relationship &rel)
         {
             write_attribute(xml::qname(xmlns_r, "id"), ps.rel_id());
         }
-        /*write_attribute("fitToHeight", write_bool(ws.page_setup().fit_to_height()));
-        write_attribute("fitToWidth", write_bool(ws.page_setup().fit_to_width()));*/
+        // fitToWidth and fitToHeight are page counts with default 1 (0 = automatic),
+        // so only false needs to be written, as "0"
+        if (!ps.fit_to_width())
+        {
+            write_attribute("fitToWidth", "0");
+        }
+        if (!ps.fit_to_height())
+        {
+            write_attribute("fitToHeight", "0");
+        }
         write_end_element(xmlns, "pageSetup");
     }
 

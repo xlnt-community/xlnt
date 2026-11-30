@@ -34,8 +34,9 @@ page_setup::page_setup()
     : break_(xlnt::page_break::none),
       sheet_state_(xlnt::sheet_state::visible),
       fit_to_page_(false),
-      fit_to_height_(false),
-      fit_to_width_(false)
+      // default page count of fitToWidth and fitToHeight is 1
+      fit_to_height_(true),
+      fit_to_width_(true)
 {
 }
 
