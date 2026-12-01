@@ -122,7 +122,7 @@ jobs:
                     echo "export BASE_BRANCH=master" >> "$BASH_ENV";
                   fi
             - run: curl -sfL https://raw.githubusercontent.com/xlnt-community/xlnt-coverage/refs/heads/gh-pages/`git rev-parse $BASE_BRANCH`/coverage.info > coverage_master.info
-            - run: lcov/scripts/gitdiff -b . $BASE_BRANCH HEAD > diff.txt
+            - run: lcov/scripts/gitdiff -b .  --exclude 'tests/data/' $BASE_BRANCH HEAD > diff.txt
             - run: genhtml -j 2 -p $PWD --output-directory coverage/differential --baseline-file coverage_master.info --diff-file diff.txt --branch-coverage --ignore-errors inconsistent --header-title "differential code coverage report with master" -- coverage.info
             - run: genhtml -j 2 -p $PWD --output-directory coverage/review --baseline-file coverage_master.info --diff-file diff.txt --branch-coverage --ignore-errors inconsistent --header-title "review summary" --flat --select-script lcov/scripts/select.pm --select-script --tla --select-script UNC,UIC,LBC -- coverage.info
             - run: mv coverage.info coverage/
