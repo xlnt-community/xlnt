@@ -9,6 +9,27 @@ parameters:
     type: boolean
     default: true
 
+commands:
+  build-and-test:
+    parameters:
+      tests:
+        type: string
+        default: "ON"
+      sanitize:
+        type: string
+        default: "OFF"
+    steps:
+      - run: cmake --build . -- -j2
+      - when:
+          condition:
+            equal: ["ON", << parameters.tests >>]
+          steps:
+            - run: |
+                if [ "<< parameters.sanitize >>" = "ON" ]; then
+                  export UBSAN_OPTIONS="suppressions=$PWD/ubsan.supp"
+                fi
+                ./tests/xlnt.test
+
 jobs:
   test-system-libraries:
     docker:
@@ -23,10 +44,18 @@ jobs:
           command: |
             apt-get update
             apt-get install -y git openssh-clients ca-certificates tar gzip \
-              gcc-c++ cmake ctest pkg-config libstudxml-devel libfmt-devel \
+              gcc-c++ make cmake ctest pkg-config libstudxml-devel libfmt-devel \
               libutfcpp-devel libfast_float-devel zlib-devel libssl-devel
       - checkout
-      - run: bash .circleci/test_system_libraries.sh << parameters.static >>
+      - run: rm -rf third-party
+      - run: >
+          cmake -DSTATIC=<< parameters.static >> -DTESTS=ON
+          -DXLNT_USE_SYSTEM_LIBS=ON -DXLNT_USE_OPENSSL=ON
+          -DCMAKE_INSTALL_PREFIX="$PWD/install" -DCMAKE_INSTALL_LIBDIR=lib
+          -DCMAKE_BUILD_TYPE=Release .
+      - build-and-test
+      - run: cmake --install .
+      - run: bash .circleci/test_system_libraries.sh << parameters.static >> "$PWD/install"
 
   test-pkg-config:
     docker:
@@ -92,16 +121,9 @@ jobs:
             - run: apt-get update -y
             - run: apt-get install -y --no-install-recommends libssl-dev
       - run: cmake -D XLNT_USE_OPENSSL=<< parameters.openssl >> -D XLNT_SANITIZE=<< parameters.sanitize >> -D XLNT_ALL_WARNINGS_AS_ERRORS=<< parameters.warnings-as-errors >> -D XLNT_CXX_LANG=<< parameters.cxx-ver >> -D STATIC=<< parameters.static >> -D BENCHMARKS=<< parameters.benchmarks >> -D XLNT_MICROBENCH_ENABLED=<< parameters.micro-benchmarks >> -D TESTS=<< parameters.tests >> -D XLNT_SKIP_INTERNAL_TESTS=<< parameters.skip-internal-tests >> -D SAMPLES=<< parameters.samples >> -D COVERAGE=<< parameters.coverage >> -D CMAKE_BUILD_TYPE=<< parameters.build-type >> -D XLNT_USE_LOCALE_COMMA_DECIMAL_SEPARATOR=ON -D XLNT_LOCALE_COMMA_DECIMAL_SEPARATOR=de_DE -D XLNT_USE_LOCALE_ARABIC_DECIMAL_SEPARATOR=ON -D XLNT_LOCALE_ARABIC_DECIMAL_SEPARATOR=ps_AF -D XLNT_USE_LOCALE_POINT_THOUSAND_SEPARATOR=ON -D XLNT_LOCALE_POINT_THOUSAND_SEPARATOR=de_DE .
-      - run: cmake --build . -- -j2
-      - when:
-          condition:
-            equal: ["ON", << parameters.tests >>]
-          steps:
-            - run: |
-                if [ "<< parameters.sanitize >>" = "ON" ]; then
-                  export UBSAN_OPTIONS="suppressions=$PWD/ubsan.supp"
-                fi
-                ./tests/xlnt.test
+      - build-and-test:
+          tests: << parameters.tests >>
+          sanitize: << parameters.sanitize >>
       - when:
           condition:
             equal: ["ON", << parameters.samples >>]

@@ -1,25 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 1 || ( $1 != ON && $1 != OFF ) ]]; then
-    echo "Usage: $0 ON|OFF" >&2
+if [[ $# -ne 2 || ( $1 != ON && $1 != OFF ) ]]; then
+    echo "Usage: $0 ON|OFF INSTALL_PREFIX" >&2
     exit 2
 fi
 
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
-mkdir "$scratch/source" "$scratch/consumer"
-git archive HEAD | tar --exclude=third-party -x -C "$scratch/source"
-test ! -e "$scratch/source/third-party"
-
-cmake -S "$scratch/source" -B "$scratch/build" \
-    -DSTATIC="$1" -DTESTS=ON \
-    -DXLNT_USE_SYSTEM_LIBS=ON -DXLNT_USE_OPENSSL=ON \
-    -DCMAKE_INSTALL_PREFIX="$scratch/install" -DCMAKE_INSTALL_LIBDIR=lib \
-    -DCMAKE_BUILD_TYPE=Release
-cmake --build "$scratch/build" --parallel 2
-ctest --test-dir "$scratch/build" --output-on-failure
-cmake --install "$scratch/build"
+mkdir "$scratch/consumer"
+install_prefix=$2
 
 cat > "$scratch/consumer/CMakeLists.txt" <<'EOF'
 cmake_minimum_required(VERSION 3.13)
@@ -38,12 +28,12 @@ int main()
 }
 EOF
 cmake -S "$scratch/consumer" -B "$scratch/consumer-build" \
-    -DXlnt_DIR="$scratch/install/lib/cmake/xlnt"
+    -DXlnt_DIR="$install_prefix/lib/cmake/xlnt"
 cmake --build "$scratch/consumer-build"
 "$scratch/consumer-build/xlnt_consumer"
 
-export PKG_CONFIG_PATH="$scratch/install/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-export LD_LIBRARY_PATH="$scratch/install/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export PKG_CONFIG_PATH="$install_prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+export LD_LIBRARY_PATH="$install_prefix/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 pkg_config_args=(--cflags --libs xlnt)
 if [[ $1 == ON ]]; then
     pkg_config_args+=(--static)
