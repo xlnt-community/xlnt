@@ -4,6 +4,7 @@
 // - handles atleast 15 significant figures (excel only serialises numbers up to 15sf)
 
 #include <benchmark/benchmark.h>
+#include <algorithm>
 #include <cstring>
 #include <locale>
 #include <random>
