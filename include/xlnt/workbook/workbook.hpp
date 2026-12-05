@@ -975,12 +975,14 @@ public:
     /// <summary>
     /// Returns a wrapper pointing to the cell format at the given index. The index is the position of
     /// the format in xl/styles.xml.
+    /// If the index is out of range, an invalid_parameter exception is thrown.
     /// </summary>
     xlnt::format format(std::size_t format_index);
 
     /// <summary>
     /// Returns the cell format at the given index. The index is the position of
     /// the format in xl/styles.xml.
+    /// If the index is out of range, an invalid_parameter exception is thrown.
     /// </summary>
     const xlnt::format format(std::size_t format_index) const;
 

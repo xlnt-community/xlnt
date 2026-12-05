@@ -40,6 +40,7 @@ class format_impl_test_suite : public test_suite
         register_test(test_format_impl_ptr);
         register_test(test_inplace_editing_non_shared_format);
         register_test(test_reference);
+        register_test(test_invalid_format_index);
     }
 
     void test_format_impl_ptr()
@@ -117,6 +118,12 @@ class format_impl_test_suite : public test_suite
         xlnt_assert_equals(ref5, 0);
         ref5 = std::move(ref4);
         xlnt_assert_equals(ref5, 0); // idem for move operator
+    }
+
+    void test_invalid_format_index()
+    {
+        xlnt::detail::stylesheet s;
+        xlnt_assert_throws (s.format(0), xlnt::invalid_parameter);
     }
 };
 static format_impl_test_suite x;
