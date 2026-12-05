@@ -132,7 +132,7 @@ std::array<xlnt::optional<xlnt::rich_text>, 3> decode_header_footer(const std::s
             }
             else if (first_code_char == 'K')
             {
-                if (hf_string[position + 4] == '+' || hf_string[position + 4] == '-')
+                if (position + 4 < hf_string.size() && (hf_string[position + 4] == '+' || hf_string[position + 4] == '-'))
                 {
                     token.value = hf_string.substr(position + 2, 5);
                     next_position = position + 7;
