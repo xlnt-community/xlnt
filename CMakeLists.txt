@@ -61,6 +61,7 @@ if(XLNT_SANITIZE)
             -fsanitize=address
             -fsanitize=undefined
             -g
+            -D_GLIBCXX_ASSERTIONS
         )
 
         # LSan (leak sanitizer) is not supported on macOS with AppleClang
