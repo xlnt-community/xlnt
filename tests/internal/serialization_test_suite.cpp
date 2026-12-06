@@ -28,6 +28,7 @@
 #include <helpers/temporary_file.hpp>
 #include <helpers/test_suite.hpp>
 #include <helpers/internal/xml_helper.hpp>
+#include <detail/header_footer/header_footer_code.cpp>
 #include <detail/serialization/xlsx_consumer.hpp>
 #include <detail/serialization/xlsx_producer.hpp>
 #include <xlnt/internal/features.hpp>
@@ -98,6 +99,8 @@ public:
         register_test(test_Issue41_empty_fill);
         register_test(test_value_with_default);
         register_test(test_coalesce_column_properties);
+        register_test(test_incomplete_encrypted_signature);
+        register_test(test_invalid_color_format);
     }
 
     bool workbook_matches_file(xlnt::workbook &wb, const xlnt::path &file)
@@ -1112,6 +1115,24 @@ R"TEST(<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
         xlnt_assert (xml_helper::find_element(parser, "col"));
         xlnt_assert_equals (parser.attribute<xlnt::column_t::index_t>("min"), 3);
         xlnt_assert_equals (parser.attribute<xlnt::column_t::index_t>("max"), 3);
+    }
+
+    void test_incomplete_encrypted_signature()
+    {
+        std::vector<std::uint8_t> data = {0xd0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A}; // last byte (i.e. 0xE1) of encrypted (CFB) signature is missing
+        xlnt::detail::vector_istreambuf buffer(data);
+        std::istream stream(&buffer);
+        xlnt_assert_throws(xlnt::detail::izstream archive(stream), xlnt::exception); // should not trigger an out of bound assert (even if _GLIBCXX_ASSERTIONS is defined)
+    }
+
+    void test_invalid_color_format()
+    {
+        // should not trigger an out of bound assert (even if _GLIBCXX_ASSERTIONS is defined)
+        xlnt::detail::decode_header_footer("&");
+        xlnt::detail::decode_header_footer("&K");
+        xlnt::detail::decode_header_footer("&K1");
+        xlnt::detail::decode_header_footer("&K12345"); // 1 char missing
+        xlnt::detail::decode_header_footer("&K00+0"); // 1 char missing
     }
 };
 

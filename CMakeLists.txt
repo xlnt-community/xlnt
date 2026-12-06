@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.1...4.3)
+cmake_minimum_required(VERSION 3.1...4.5)
 project(xlnt_all)
 
 add_compile_options("$<$<C_COMPILER_ID:MSVC>:/utf-8>")
@@ -61,6 +61,7 @@ if(XLNT_SANITIZE)
             -fsanitize=address
             -fsanitize=undefined
             -g
+            -D_GLIBCXX_ASSERTIONS
         )
 
         # LSan (leak sanitizer) is not supported on macOS with AppleClang

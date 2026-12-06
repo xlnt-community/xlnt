@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.2...4.3)
+cmake_minimum_required(VERSION 3.2...4.5)
 project(xlntpyarrow)
 
 if(NOT COMBINED_PROJECT)

@@ -3,7 +3,7 @@
 # this file is behind a feature flag (XLNT_MICROBENCH_ENABLED) so the primary build is not affected
 # NOTE: FetchContent_Populate has been deprecated in CMake 3.30. Its replacement,
 # FetchContent_MakeAvailable, is available since CMake 3.14.
-cmake_minimum_required(VERSION 3.14...4.3)
+cmake_minimum_required(VERSION 3.14...4.5)
 project(xlnt_ubench)
 
 # acquire google benchmark dependency
@@ -16,7 +16,7 @@ include(FetchContent)
 FetchContent_Declare(
 	googlebenchmark
 	GIT_REPOSITORY 	https://github.com/google/benchmark
-	GIT_TAG			v1.8.5
+	GIT_TAG			v1.10.0
 )
 # download if not already present
 FetchContent_GetProperties(googlebenchmark)

@@ -118,6 +118,7 @@ public:
         register_test(test_builtin_format_date_dmminus);
         register_test(test_builtin_format_date_myminus);
         register_test(test_rounding);
+        register_test(test_missing_exponent_value);
     }
 
     void test_basic()
@@ -1047,6 +1048,12 @@ public:
         xlnt_assert_equals(xlnt::number_format("0.00").format(1.995, xlnt::calendar::windows_1900), "2.00");
         xlnt_assert_equals(xlnt::number_format("0.00").format(1.994, xlnt::calendar::windows_1900), "1.99");
         xlnt_assert_equals(xlnt::number_format("0.00").format(1.899, xlnt::calendar::windows_1900), "1.90");
+    }
+
+    void test_missing_exponent_value()
+    {
+        xlnt::number_format nf("E+");
+        xlnt_assert_throws(nf.format(0, xlnt::calendar::windows_1900), xlnt::exception);
     }
 };
 static number_format_test_suite x;

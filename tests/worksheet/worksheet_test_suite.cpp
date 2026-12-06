@@ -41,6 +41,7 @@ public:
         register_test(test_cell);
         register_test(test_invalid_cell);
         register_test(test_worksheet_dimension);
+        register_test(test_worksheet_dimension_only_props);
         register_test(test_fill_rows);
         register_test(test_get_named_range);
         register_test(test_get_bad_named_range);
@@ -160,6 +161,20 @@ public:
         ws.cell("B12").value("AAA");
         xlnt_assert_equals("B12:B12", ws.calculate_dimension());
         xlnt_assert_equals("A1:B12", ws.calculate_dimension(false));
+    }
+
+    void test_worksheet_dimension_only_props()
+    {
+        xlnt::workbook wb;
+        auto ws = wb.active_sheet();
+        auto& props = ws.row_properties(16);
+        props.height = 13.5;
+        props.custom_height = true;
+
+        xlnt_assert_equals("A1:A1", ws.calculate_dimension(true, true));
+        xlnt_assert_equals("A16:A16", ws.calculate_dimension(true, false));
+        xlnt_assert_equals("A1:A16", ws.calculate_dimension(false, false));
+        xlnt_assert_equals("A1:A1", ws.calculate_dimension(false, true));
     }
 
     void test_fill_rows()

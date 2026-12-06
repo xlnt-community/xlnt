@@ -102,7 +102,8 @@ public:
         register_test(test_style);
         register_test(test_builtin_style);
         register_test(test_thumbnail);
-        register_test(test_sheet_moving)
+        register_test(test_sheet_moving);
+        register_test(test_invalid_format_index);
     }
 
     void test_active_sheet()
@@ -1145,6 +1146,15 @@ public:
         xlnt::workbook externalWorkbook;
         auto exterbalSheet = externalWorkbook.sheet_by_index(0);
         xlnt_assert_throws(testWorkbook.move_sheet(exterbalSheet, newIndex), xlnt::invalid_parameter);
+    }
+
+    void test_invalid_format_index()
+    {
+        xlnt::workbook wb;
+        xlnt_assert_throws (wb.format(wb.format_count()), xlnt::invalid_parameter);
+
+        const xlnt::workbook& wb_const = wb;
+        xlnt_assert_throws (wb_const.format(wb.format_count()), xlnt::invalid_parameter);
     }
 };
 static workbook_test_suite x;

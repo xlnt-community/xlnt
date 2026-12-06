@@ -70,9 +70,15 @@ struct stylesheet
 
     /// <summary>
     /// Returns a wrapper pointing to the format at the given index.
+    /// If the index is out of range, an invalid_parameter exception is thrown.
     /// </summary>
     class xlnt::format format(std::size_t index)
     {
+        if (index >= format_impls.size())
+        {
+            throw xlnt::invalid_parameter("format index " + std::to_string(index) + " out of range for stylesheet which only has " + std::to_string(format_impls.size()) + " formats");
+        }
+
         auto iter = format_impls.begin();
         std::advance(iter, static_cast<std::list<format_impl>::difference_type>(index));
 

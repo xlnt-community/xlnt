@@ -968,6 +968,11 @@ void number_format_parser::finalize()
 
         if (exponent)
         {
+            if (exponent_index + 1 >= code.parts.size())
+            {
+                throw xlnt::exception("unexpected end of number format: exponent expected: " + format_string_);
+            }
+
             const auto &next = code.parts[exponent_index + 1];
             auto temp = code.parts[exponent_index].placeholders.type;
             code.parts[exponent_index].placeholders = next.placeholders;
