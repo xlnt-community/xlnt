@@ -1548,23 +1548,15 @@ std::string variant::get_internal_type_string(internal_type type)
 }
 
 variant::value::value(const std::vector<const char *> &vec_str)
-    : internal_type_(internal_type::vec_str)
+    : vec_str_(std::vector<std::string>(vec_str.begin(), vec_str.end()))
+    , internal_type_(internal_type::vec_str)
 {
-    vec_str_.reserve(vec_str.size());
-    for (const char *str : vec_str)
-    {
-        vec_str_.emplace_back(str);
-    }
 }
 
 variant::value::value(const std::initializer_list<const char *> &list_str)
-    : internal_type_(internal_type::vec_str)
+    : vec_str_(std::vector<std::string>(list_str.begin(), list_str.end()))
+    , internal_type_(internal_type::vec_str)
 {
-    vec_str_.reserve(list_str.size());
-    for (const char *str : list_str)
-    {
-        vec_str_.emplace_back(str);
-    }
 }
 
 variant::value::value(const value &other)
