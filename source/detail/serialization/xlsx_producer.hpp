@@ -168,7 +168,7 @@ private:
 	void write_variant_vector_other_element(const std::vector<T> &vec, const std::string &type_name)
 	{
         write_attribute("baseType", type_name);
-        for (const auto &elem : vec)
+        for (const T &elem : vec)
         {
             write_element(constants::ns("vt"), type_name, elem);
         }
