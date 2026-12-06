@@ -49,39 +49,39 @@ public:
     /// </summary>
     enum class type : unsigned char
     {
-        vector = 0,
-        //array = 1,
-        //blob = 2, // XSD type xsd:base64Binary
-        //oblob = 3, // XSD type xsd:base64Binary
-        empty = 4,
-        null = 5,
-        i1 = 6, // XSD type xsd:byte (8-bit signed integer)
-        i2 = 7, // XSD type xsd:short (16-bit signed integer)
-        i4 = 8, // XSD type xsd:int (32-bit signed integer)
-        i8 = 9, // XSD type xsd:long (64-bit signed integer)
-        integer = 10, // XSD type xsd:int (32-bit signed integer)
-        ui1 = 11, // XSD type xsd:unsignedByte (8-bit unsigned integer)
-        ui2 = 12, // XSD type xsd:unsignedShort (16-bit unsigned integer)
-        ui4 = 13, // XSD type xsd:unsignedInt (32-bit unsigned integer)
-        ui8 = 14, // XSD type xsd:unsignedLong (64-bit unsigned integer)
-        uint = 15, // XSD type xsd:unsignedInt (32-bit unsigned integer)
-        r4 = 16, // XSD type xsd:float (32-bit floating point number)
-        r8 = 17, // XSD type xsd:double (64-bit floating point number)
-        //decimal = 18, XSD type xsd:decimal
-        lpstr = 19, // XSD type xsd:string. OOXML says: "This element specifies a string variant type."
-        lpwstr = 20, // XSD type xsd:string. OOXML says: "This element specifies a string variant type."
-        bstr = 21, // XSD type xsd:string. OOXML says: "This element defines a binary basic string variant type, which can store any valid Unicode character."
-        date = 22, // XSD type xsd:dateTime
-        filetime = 23, // XSD type xsd:dateTime
-        boolean = 24, // XSD type xsd:boolean (any of: 'true', 'false', '1', '0')
-        //cy = 25,
-        //error = 26,
-        //stream = 27, // XSD type xsd:base64Binary
-        //ostream = 28, // XSD type xsd:base64Binary
-        //storage = 29, // XSD type xsd:base64Binary
-        //ostorage = 30, // XSD type xsd:base64Binary
-        //vstream = 31,
-        //clsid = 32
+        vector,
+        //array,
+        //blob, // XSD type xsd:base64Binary
+        //oblob, // XSD type xsd:base64Binary
+        empty,
+        null,
+        i1, // XSD type xsd:byte (8-bit signed integer)
+        i2, // XSD type xsd:short (16-bit signed integer)
+        i4, // XSD type xsd:int (32-bit signed integer)
+        i8, // XSD type xsd:long (64-bit signed integer)
+        integer, // XSD type xsd:int (32-bit signed integer)
+        ui1, // XSD type xsd:unsignedByte (8-bit unsigned integer)
+        ui2, // XSD type xsd:unsignedShort (16-bit unsigned integer)
+        ui4, // XSD type xsd:unsignedInt (32-bit unsigned integer)
+        ui8, // XSD type xsd:unsignedLong (64-bit unsigned integer)
+        uint, // XSD type xsd:unsignedInt (32-bit unsigned integer)
+        r4, // XSD type xsd:float (32-bit floating point number)
+        r8, // XSD type xsd:double (64-bit floating point number)
+        //decimal, XSD type xsd:decimal
+        lpstr, // XSD type xsd:string. OOXML says: "This element specifies a string variant type."
+        lpwstr, // XSD type xsd:string. OOXML says: "This element specifies a string variant type."
+        bstr, // XSD type xsd:string. OOXML says: "This element defines a binary basic string variant type, which can store any valid Unicode character."
+        date, // XSD type xsd:dateTime
+        filetime, // XSD type xsd:dateTime
+        boolean, // XSD type xsd:boolean (any of: 'true', 'false', '1', '0')
+        //cy,
+        //error,
+        //stream, // XSD type xsd:base64Binary
+        //ostream, // XSD type xsd:base64Binary
+        //storage, // XSD type xsd:base64Binary
+        //ostorage, // XSD type xsd:base64Binary
+        //vstream,
+        //clsid
     };
 
     /// <summary>
@@ -90,29 +90,29 @@ public:
     /// </summary>
     enum class base_type : unsigned char
     {
-        variant = 0,
-        i1 = 1,
-        i2 = 2,
-        i4 = 3,
-        i8 = 4,         // only for vectors
-        //integer = 5,  // only for arrays
-        ui1 = 6,
-        ui2 = 7,
-        ui4 = 8,
-        ui8 = 9,        // only for vectors
-        //uint = 10,    // only for arrays
-        r4 = 11,
-        r8 = 12,
-        //decimal = 13, // only for arrays
-        lpstr = 14,     // only for vectors
-        lpwstr = 15,    // only for vectors
-        bstr = 16,
-        date = 17,
-        filetime = 18,  // only for vectors
-        boolean = 19,
-        //cy = 20,
-        //error = 21,
-        //clsid = 22    // only for vectors
+        variant,
+        i1,
+        i2,
+        i4,
+        i8,        // only for vectors
+        //integer, // only for arrays
+        ui1,
+        ui2,
+        ui4,
+        ui8,       // only for vectors
+        //uint,    // only for arrays
+        r4,
+        r8,
+        //decimal, // only for arrays
+        lpstr,     // only for vectors
+        lpwstr,    // only for vectors
+        bstr,
+        date,
+        filetime,  // only for vectors
+        boolean,
+        //cy,
+        //error,
+        //clsid    // only for vectors
     };
 
     /// <summary>

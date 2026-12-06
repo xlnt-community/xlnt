@@ -982,6 +982,7 @@ public:
 
     void test_variant_get_type_string()
     {
+        // Loop from xlnt::variant::type::vector to xlnt::variant::type::clsid as if all types were already implemented.
         for (int type = 0; type <= 32; ++type)
         {
             xlnt::variant::type typed_type = static_cast<xlnt::variant::type>(type);
@@ -1032,6 +1033,7 @@ public:
 
     void test_variant_get_base_type_string()
     {
+        // Loop from xlnt::variant::base_type::variant to xlnt::variant::base_type::clsid as if all types were already implemented.
         for (int type = 0; type <= 22; ++type)
         {
             xlnt::variant::base_type typed_base_type = static_cast<xlnt::variant::base_type>(type);
