@@ -32,13 +32,14 @@
 #include "error_helpers.hpp"
 
 #include <cstring>
+#include <xlnt/internal/features.hpp>
 
 namespace xlnt {
 namespace detail {
 
 std::string strerror_safe(int err_no)
 {
-    constexpr std::size_t BUFF_SIZE = 8192;
+    XLNT_UNUSED constexpr std::size_t BUFF_SIZE = 8192;
     std::string err_msg;
 
 #if defined(_MSC_VER) || (defined(__STDC_LIB_EXT1__) && defined(__STDC_WANT_LIB_EXT1__))
