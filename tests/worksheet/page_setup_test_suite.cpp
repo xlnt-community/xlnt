@@ -34,6 +34,7 @@ public:
     {
         register_test(test_properties);
         register_test(test_fit_to_page_round_trip);
+        register_test(test_fit_to_width_round_trip);
     }
 
     void test_properties()
@@ -103,6 +104,26 @@ public:
         xlnt_assert(ps2.fit_to_page());
         xlnt_assert(ps2.fit_to_width());
         xlnt_assert(!ps2.fit_to_height());
+    }
+
+    void test_fit_to_width_round_trip()
+    {
+        xlnt::workbook wb;
+        xlnt::page_setup ps;
+        ps.fit_to_page(true);
+        ps.fit_to_width(false);
+        wb.active_sheet().page_setup(ps);
+
+        std::vector<std::uint8_t> data;
+        wb.save(data);
+        xlnt::workbook loaded;
+        loaded.load(data);
+
+        xlnt_assert(loaded.active_sheet().has_page_setup());
+        xlnt::page_setup ps2 = loaded.active_sheet().page_setup();
+        xlnt_assert(ps2.fit_to_page());
+        xlnt_assert(!ps2.fit_to_width());
+        xlnt_assert(ps2.fit_to_height());
     }
 };
 static page_setup_test_suite x;

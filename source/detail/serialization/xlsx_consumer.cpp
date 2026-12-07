@@ -653,13 +653,13 @@ std::string xlsx_consumer::read_worksheet_begin(const std::string &rel_id)
                 }
                 else if (sheet_pr_child_element == qn("spreadsheetml", "pageSetUpPr")) // CT_PageSetUpPr 0-1
                 {
-                    skip_attribute("autoPageBreaks"); // optional, boolean, true
+                    auto setup = ws.has_page_setup() ? ws.page_setup() : page_setup();
                     if (parser().attribute_present("fitToPage")) // optional, boolean, false
                     {
-                        auto setup = ws.has_page_setup() ? ws.page_setup() : page_setup();
                         setup.fit_to_page(parser().attribute<bool>("fitToPage"));
-                        ws.page_setup(setup);
                     }
+                    ws.page_setup(setup);
+                    skip_attribute("autoPageBreaks"); // optional, boolean, true
                 }
                 else
                 {
