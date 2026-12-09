@@ -52,20 +52,20 @@
 // [[maybe_unused]] is supported in C++17 and newer, and C23 and newer
 // C++17 needs an additional check as __has_cpp_attribute is only available with C++20 or higher (see above).
 #if XLNT_HAS_CPP_ATTRIBUTE(maybe_unused) || XLNT_HAS_C_ATTRIBUTE(maybe_unused) || XLNT_HAS_CPP_VERSION(XLNT_CPP_17)
-    #define XLNT_UNUSED [[maybe_unused]]
+    #define XLNT_MAYBE_UNUSED [[maybe_unused]]
 // [[gnu::unused]] is supported in GCC and Clang since C++11. See:
 // -> https://gcc.gnu.org/onlinedocs/gcc/Common-Attributes.html#index-unused
-// -> https://clang.llvm.org/docs/LanguageExtensions.html#non-standard-c-11-attributes
+// -> https://clang.llvm.org/docs/AttributeReference.html#maybe-unused-unused
 //
 // Note: [[...]] syntax is only supported by C++11 and newer, and C23 and newer.
 #elif XLNT_HAS_CPP_ATTRIBUTE(gnu::unused) || XLNT_HAS_C_ATTRIBUTE(gnu::unused)
-    #define XLNT_UNUSED [[gnu::unused]]
+    #define XLNT_MAYBE_UNUSED [[gnu::unused]]
 // __attribute__((unused)) is supported in GCC and Clang. Can be useful with older compilers
 // and in C code when compiled with a C version older than C23.
 #elif XLNT_HAS_ATTRIBUTE(unused)
-    #define XLNT_UNUSED __attribute__((unused))
+    #define XLNT_MAYBE_UNUSED __attribute__((unused))
 #else
-    #define XLNT_UNUSED
+    #define XLNT_MAYBE_UNUSED
 #endif
 
 
