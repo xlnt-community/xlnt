@@ -653,8 +653,13 @@ std::string xlsx_consumer::read_worksheet_begin(const std::string &rel_id)
                 }
                 else if (sheet_pr_child_element == qn("spreadsheetml", "pageSetUpPr")) // CT_PageSetUpPr 0-1
                 {
+                    auto setup = ws.has_page_setup() ? ws.page_setup() : page_setup();
+                    if (parser().attribute_present("fitToPage")) // optional, boolean, false
+                    {
+                        setup.fit_to_page(parser().attribute<bool>("fitToPage"));
+                    }
+                    ws.page_setup(setup);
                     skip_attribute("autoPageBreaks"); // optional, boolean, true
-                    skip_attribute("fitToPage"); // optional, boolean, false
                 }
                 else
                 {
@@ -1152,7 +1157,18 @@ worksheet xlsx_consumer::read_worksheet_end(const std::string &rel_id)
         }
         else if (current_worksheet_element == qn("spreadsheetml", "pageSetup")) // CT_PageSetup 0-1
         {
-            page_setup setup;
+            // start from the page setup created for sheetPr/pageSetUpPr (fitToPage) instead of overwriting it.
+            // fitToWidth and fitToHeight are page counts (default 1, 0 = automatic), but page_setup only
+            // models them as bools, so 0 maps to false and every other count to true.
+            page_setup setup = ws.has_page_setup() ? ws.page_setup() : page_setup();
+            if (parser().attribute_present("fitToWidth"))
+            {
+                setup.fit_to_width(parser().attribute<std::size_t>("fitToWidth") != 0);
+            }
+            if (parser().attribute_present("fitToHeight"))
+            {
+                setup.fit_to_height(parser().attribute<std::size_t>("fitToHeight") != 0);
+            }
             if (parser().attribute_present("orientation"))
             {
                 setup.orientation_.set(parser().attribute<orientation>("orientation"));
