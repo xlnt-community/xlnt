@@ -103,7 +103,7 @@ public:
     /// </summary>
     void open(const std::string &filename);
 
-#if XLNT_WIDE_PATHS
+#if XLNT_OFFER_WIDE_PATHS
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.

@@ -23,6 +23,8 @@
 
 #pragma once
 
+#include <cstddef> // *must* be defined before XLNT_HAS_WIDE_STREAM_OPEN for the checks to work correctly in a compiler-agnostic manner
+
 // Unfortunately, the macro __cplusplus does not report the correct version under Visual Studio unless /Zc:__cplusplus is used during compilation.
 // Source: https://learn.microsoft.com/en-us/cpp/build/reference/zc-cplusplus?view=msvc-170
 // In order to have proper feature testing for C++ features that don't have feature test macros, but also to avoid forcing others
@@ -91,7 +93,7 @@
 #endif
 
 /// <summary>
-/// Controls whether wide strings are used for path handling. This is necessary on Windows,
+/// Checks whether wide strings can be used for path handling (e.g. _wfopen and similar functions). This is necessary on Windows,
 /// where narrow strings almost never use UTF-8 and thus cannot be used for paths containing Unicode characters,
 /// so using wide strings (with UTF-16 on Windows) is necessary for proper Unicode support.
 /// Cygwin / MSYS use UTF-8 paths on Windows and do not need special handling.
@@ -104,10 +106,58 @@
 /// For all other cases and operating systems, setting `std::locale::global` and/or `setlocale` to a UTF-8 encoding
 /// should work if the operating system supports UTF-8 character encodings.
 ///
-/// Alternatively, XLNT_WIDE_PATHS can be used to check that Unicode paths are available on Windows.
+/// Alternatively, XLNT_HAS_WIDE_PATHS can be used to check that Unicode paths are available on Windows.
 /// </summary>
 #if XLNT_OS_WINDOWS && !defined(__CYGWIN__) && !defined(__MSYS__)
-    #define XLNT_WIDE_PATHS 1
+    #define XLNT_HAS_WIDE_PATHS 1
 #else
-    #define XLNT_WIDE_PATHS 0
+    #define XLNT_HAS_WIDE_PATHS 0
+#endif
+
+/// <summary>
+/// For a full explanation about why the following is needed, check the documentation of XLNT_HAS_WIDE_PATHS.
+/// The following is necessary because std::fstream::open does not contain overloads
+/// for const wchar_t* or const std::wstring& in the C++ standard: https://en.cppreference.com/cpp/io/basic_fstream/open
+/// Some of these overloads exist in certain compilers, but are compiler-specific.
+/// IMPORTANT: the following macro *must* be defined after <cstddef> is included so that all checks below work properly.
+/// </summary>
+#if defined(_LIBCPP_VERSION)
+    // libc++ (llvm-mingw, clang -stdlib=libc++, clang-cl -stdlib=libc++).
+    // libc++ 20+: 1 on Windows, 0 elsewhere.
+    #if _LIBCPP_VERSION >= 200000
+        #define XLNT_HAS_WIDE_STREAM_OPEN _LIBCPP_HAS_OPEN_WITH_WCHAR
+    #elif defined(_LIBCPP_HAS_OPEN_WITH_WCHAR) /* defined but valueless in libc++ 7 to 19 */
+        #define XLNT_HAS_WIDE_STREAM_OPEN 1
+    #else
+        #define XLNT_HAS_WIDE_STREAM_OPEN 0
+    #endif
+#elif defined(__GLIBCXX__)
+    // libstdc++ (MinGW-w64 GCC 9+, MinGW.org, clang + libstdc++,
+    // clang / icx configured with -stdlib=libstdc++ (e.g. MinGW clang, Linux icx)).
+    // Present only when built with _wfopen detection AND wchar_t enabled.
+    // GCC <= 8 does not define _GLIBCXX_HAVE__WFOPEN at all.
+    #if defined(_GLIBCXX_HAVE__WFOPEN) && _GLIBCXX_HAVE__WFOPEN && defined(_GLIBCXX_USE_WCHAR_T) && _GLIBCXX_USE_WCHAR_T
+        #define XLNT_HAS_WIDE_STREAM_OPEN 1
+    #else
+        #define XLNT_HAS_WIDE_STREAM_OPEN 0   // GCC <= 8, or no _wfopen
+    #endif
+#elif defined(_MSVC_STL_VERSION) /* VS2017 15.5 and newer; eventually useful if the MSVC STL is used with another compiler */ \
+        || defined(_MSC_VER) /* Pre-_MSVC_STL_VERSION Microsoft STL (until including VS2017 15.4) */
+    // Microsoft STL: MSVC (VS2005+), clang-cl, Intel icx/icx-cl, Intel classic icl.
+    // Wide const wchar_t* overloads present in all versions.
+    // Wide const std::wstring& overloads are only present in MSVC!
+    #define XLNT_HAS_WIDE_STREAM_OPEN 1
+#else
+    #define XLNT_HAS_WIDE_STREAM_OPEN 0   // unknown STL: safe default
+#endif
+
+/// <summary>
+/// Specifies whether wide paths should actually be offered, if available.
+/// This can make sense if a platform only has partial support for wide paths,
+/// e.g. support the C functions but no wide C++ stream overloads.
+/// </summary>
+#if XLNT_HAS_WIDE_PATHS && XLNT_HAS_WIDE_STREAM_OPEN
+    #define XLNT_OFFER_WIDE_PATHS 1
+#else
+    #define XLNT_OFFER_WIDE_PATHS 0
 #endif

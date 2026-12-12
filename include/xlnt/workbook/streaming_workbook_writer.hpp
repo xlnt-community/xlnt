@@ -89,7 +89,7 @@ public:
     /// </summary>
     void open(const std::string &filename);
 
-#if XLNT_WIDE_PATHS
+#if XLNT_OFFER_WIDE_PATHS
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.

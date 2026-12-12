@@ -129,7 +129,7 @@ public:
     /// </summary>
     const std::string &string() const;
 
-#if XLNT_WIDE_PATHS
+#if XLNT_OS_WINDOWS
     /// <summary>
     /// Create a wstring representing this path separated by the provided
     /// separator or the system-default separator if not provided.

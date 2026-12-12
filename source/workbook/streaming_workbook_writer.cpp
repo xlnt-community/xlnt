@@ -80,7 +80,7 @@ void streaming_workbook_writer::open(const std::string &filename)
     open(*stream_);
 }
 
-#if XLNT_WIDE_PATHS
+#if XLNT_OFFER_WIDE_PATHS
 void streaming_workbook_writer::open(const std::wstring &filename)
 {
     stream_.reset(new std::ofstream());

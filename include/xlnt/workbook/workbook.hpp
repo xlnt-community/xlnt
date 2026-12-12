@@ -592,7 +592,7 @@ public:
     void save(std::u8string_view filename, std::u8string_view password) const;
 #endif
 
-#if XLNT_WIDE_PATHS
+#if XLNT_OFFER_WIDE_PATHS
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.
@@ -713,7 +713,7 @@ public:
 #endif
 
 
-#if XLNT_WIDE_PATHS
+#if XLNT_OFFER_WIDE_PATHS
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.

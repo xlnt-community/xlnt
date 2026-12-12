@@ -36,7 +36,7 @@ public:
     path_test_suite()
     {
         register_test(test_exists);
-#if XLNT_WIDE_PATHS
+#if XLNT_OFFER_WIDE_PATHS
         register_test(test_msvc_empty_path_wide);
 #endif
         register_test(test_append);
@@ -61,7 +61,7 @@ public:
         xlnt_assert(temp.get_path().exists());
     }
 
-#if XLNT_WIDE_PATHS
+#if XLNT_OFFER_WIDE_PATHS
     void test_msvc_empty_path_wide()
     {
         xlnt::path empty_path;
