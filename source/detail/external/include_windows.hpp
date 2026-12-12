@@ -23,7 +23,9 @@
 // @author: see AUTHORS file
 #pragma once
 
-#ifdef _MSC_VER
+#include <xlnt/utils/environment.hpp>
+
+#if XLNT_OS_WINDOWS
 
 #pragma push_macro("NOMINMAX")
 #pragma push_macro("UNICODE")
@@ -45,10 +47,12 @@
 #define WIN32_LEAN_AND_MEAN
 #endif
 
-#include <Windows.h>
+// Note: not with capital W because it is not written with capital letter
+// when cross-compiling from Linux for Windows.
+#include <windows.h>
 
 #pragma pop_macro("STRICT")
 #pragma pop_macro("UNICODE")
 #pragma pop_macro("NOMINMAX")
 
-#endif // _MSC_VER
+#endif // XLNT_OS_WINDOWS

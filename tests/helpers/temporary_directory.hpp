@@ -13,12 +13,12 @@ class temporary_directory
 public:
     static std::string create()
     {
-#ifdef _WIN32
+#if XLNT_OS_WINDOWS
 	std::array<TCHAR, MAX_PATH> buffer;
 	DWORD result = GetTempPath(static_cast<DWORD>(buffer.size()), buffer.data());
 	if(result > MAX_PATH)
 	{
-	    throw xlnt::exception("buffer is too small (" + std::to_string(result) " is necessary but current size is " + std::to_string(MAX_PATH) + ")");
+	    throw xlnt::exception("buffer is too small (" + std::to_string(result) + " is necessary but current size is " + std::to_string(MAX_PATH) + ")");
 	}
 	if(result == 0)
 	{

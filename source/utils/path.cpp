@@ -44,7 +44,7 @@
 
 namespace {
 
-#ifdef WIN32
+#if XLNT_OS_WINDOWS
 
 char system_separator()
 {

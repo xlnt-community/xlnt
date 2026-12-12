@@ -86,7 +86,7 @@ public:
         xlnt_assert_equals(xlnt::path("/").parent().string(), "/");
         xlnt_assert_equals(xlnt::path("/xl").parent().string(), "/");
         xlnt_assert_equals(xlnt::path("/xl/drawings").parent().string(), "/xl");
-#ifdef WIN32
+#if XLNT_OS_WINDOWS
         xlnt_assert_equals(xlnt::path("C:\\").parent().string(), "C:\\");
         xlnt_assert_equals(xlnt::path("C:\\xl").parent().string(), "C:\\");
         xlnt_assert_equals(xlnt::path("C:\\xl\\drawings").parent().string(), "C:\\xl");
@@ -118,7 +118,7 @@ public:
 
         // A relative path cannot be computed across different roots.
         xlnt_assert_equals(image.relative_to(xlnt::path("relative/base")).string(), image.string());
-#ifdef WIN32
+#if XLNT_OS_WINDOWS
         const auto windows_base = xlnt::path("C:\\xl\\drawings");
         const auto windows_target = xlnt::path("C:\\xl\\media\\image1.bmp");
         const auto windows_relative = windows_target.relative_to(windows_base);
