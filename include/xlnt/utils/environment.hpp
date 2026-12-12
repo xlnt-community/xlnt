@@ -80,3 +80,27 @@
      (XLNT_C_17 >= version && XLNT_HAS_CPP_VERSION(XLNT_CPP_20)) || \
      (XLNT_C_23 >= version && XLNT_HAS_CPP_VERSION(XLNT_CPP_26)) \
      ))
+
+/// <summary>
+/// Controls whether wide strings are used for path handling. This is necessary on Windows,
+/// where narrow strings almost never use UTF-8 and thus cannot used for paths containing Unicode characters,
+/// so using wide strings (with UTF-16 on Windows) is necessary for proper Unicode support.
+/// CYGWIN / MSYS use UTF-8 paths on Windows and do not need special handling.
+///
+/// Note: regarding the "almost never" part mentioned above: it is possible to use Unicode on Windows.
+/// Windows only supports UTF-8 as the active code page since Windows 10 1903 (May 2019 Update) and Windows Server 2022,
+/// and is not enabled by default. The easiest is to enforce UTF-8 code page using a manifest
+/// for your application: https://learn.microsoft.com/en-us/windows/apps/design/globalizing/use-utf8-code-page
+///
+/// For all other cases and operating systems, setting `std::locale::global` and/or `setlocale` to a UTF-8 encoding
+/// should work if the operating system supports UTF-8 character encodings.
+///
+/// Alternatively, the following macro can be used to always ensure that Unicode paths are available on Windows.
+/// </summary>
+#ifndef XLNT_WIDE_PATHS
+    #if defined(_WIN32) && !defined(__CYGWIN__) && !defined(__MSYS__)
+        #define XLNT_WIDE_PATHS 1
+    #else
+        #define XLNT_WIDE_PATHS 0
+    #endif
+#endif

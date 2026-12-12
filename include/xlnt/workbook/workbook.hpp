@@ -35,6 +35,7 @@
 
 #include <xlnt/xlnt_config.hpp>
 #include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
   #include <string_view>
@@ -591,7 +592,7 @@ public:
     void save(std::u8string_view filename, std::u8string_view password) const;
 #endif
 
-#ifdef _MSC_VER
+#if XLNT_WIDE_PATHS
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.
@@ -712,7 +713,7 @@ public:
 #endif
 
 
-#ifdef _MSC_VER
+#if XLNT_WIDE_PATHS
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.

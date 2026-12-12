@@ -30,6 +30,7 @@
 
 #include <xlnt/xlnt_config.hpp>
 #include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
   #include <string_view>
@@ -128,7 +129,7 @@ public:
     /// </summary>
     const std::string &string() const;
 
-#ifdef _MSC_VER
+#if XLNT_WIDE_PATHS
     /// <summary>
     /// Create a wstring representing this path separated by the provided
     /// separator or the system-default separator if not provided.

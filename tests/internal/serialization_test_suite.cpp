@@ -29,9 +29,11 @@
 #include <helpers/test_suite.hpp>
 #include <helpers/internal/xml_helper.hpp>
 #include <detail/header_footer/header_footer_code.cpp>
+#include <detail/serialization/open_stream.hpp>
 #include <detail/serialization/xlsx_consumer.hpp>
 #include <detail/serialization/xlsx_producer.hpp>
 #include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
   #include <string_view>
@@ -128,7 +130,7 @@ public:
         #define DOES_NOT_EXIST "DOES NOT EXIST.xlsx"
         xlnt_assert_throws(wb.load(DOES_NOT_EXIST), xlnt::invalid_file);
         xlnt_assert_throws(wb.load(XLNT_DETAIL_U8STRING_LITERAL(DOES_NOT_EXIST)), xlnt::invalid_file);
-#ifdef _MSC_VER
+#if XLNT_WIDE_PATHS
         xlnt_assert_throws(wb.load(XLNT_DETAIL_LSTRING_LITERAL(DOES_NOT_EXIST)), xlnt::invalid_file);
 #endif
     }
@@ -386,7 +388,7 @@ public:
 
     void test_read_unicode_filename()
     {
-#ifdef _MSC_VER
+#if XLNT_WIDE_PATHS
         xlnt::workbook wb;
         // L"/9_unicode_Λ_😇.xlsx" doesn't use wchar_t(0x039B) for the capital lambda...
         // L"/9_unicode_\u039B_\U0001F607.xlsx" gives the correct output
@@ -411,7 +413,7 @@ public:
         // "/temp_unicode_\u039B_\U0001F607.xlsx" gives the correct output
 #define TEMP_PATH "temp_unicode_\u039B_\U0001F607.xlsx"
 
-#ifdef _MSC_VER
+#if XLNT_WIDE_PATHS
         xlnt::workbook wb;
         const auto path = XLNT_DETAIL_LSTRING_LITERAL(TEMP_PATH);
         xlnt_assert_throws_nothing(wb.save(path));
@@ -702,8 +704,9 @@ public:
         source_workbook.save(destination);
         source_workbook.save("temp" + source.filename());
 
-#ifdef _MSC_VER
-        std::ifstream source_stream(source.wstring(), std::ios::binary);
+#if XLNT_WIDE_PATHS
+        std::ifstream source_stream;
+        xlnt::detail::open_stream(source_stream, source.wstring());
 #else
         std::ifstream source_stream(source.string(), std::ios::binary);
 #endif
@@ -714,8 +717,9 @@ public:
     template <typename T>
     bool round_trip_matches_rw(const xlnt::path &source, const T &password)
     {
-#ifdef _MSC_VER
-        std::ifstream source_stream(source.wstring(), std::ios::binary);
+#if XLNT_WIDE_PATHS
+        std::ifstream source_stream;
+        xlnt::detail::open_stream(source_stream, source.wstring());
 #else
         std::ifstream source_stream(source.string(), std::ios::binary);
 #endif

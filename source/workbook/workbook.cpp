@@ -1220,7 +1220,7 @@ void workbook::save(std::ostream &stream, std::u8string_view password) const
 }
 #endif
 
-#ifdef _MSC_VER
+#if XLNT_WIDE_PATHS
 void workbook::save(const std::wstring &filename) const
 {
     std::ofstream file_stream;

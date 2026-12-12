@@ -31,6 +31,7 @@
 #include <vector>
 
 #include <xlnt/xlnt_config.hpp>
+#include <xlnt/utils/environment.hpp>
 
 namespace xml {
 class parser;
@@ -102,7 +103,7 @@ public:
     /// </summary>
     void open(const std::string &filename);
 
-#ifdef _MSC_VER
+#if XLNT_WIDE_PATHS
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.
