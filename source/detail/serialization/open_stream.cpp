@@ -34,7 +34,7 @@ namespace detail {
 
 void open_stream(std::ifstream &stream, const std::string &path)
 {
-#if XLNT_OFFER_WIDE_PATHS
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     open_stream(stream, xlnt::path(path).wstring());
 #else
     errno = 0;
@@ -44,7 +44,7 @@ void open_stream(std::ifstream &stream, const std::string &path)
 
 void open_stream(std::ofstream &stream, const std::string &path)
 {
-#if XLNT_OFFER_WIDE_PATHS
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     open_stream(stream, xlnt::path(path).wstring());
 #else
     errno = 0;
@@ -52,7 +52,7 @@ void open_stream(std::ofstream &stream, const std::string &path)
 #endif
 }
 
-#if XLNT_OFFER_WIDE_PATHS
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
 void open_stream(std::ifstream &stream, const std::wstring &path)
 {
     errno = 0;
@@ -69,7 +69,7 @@ void open_stream(std::ofstream &stream, const std::wstring &path)
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
 void open_stream(std::ifstream &stream, std::u8string_view path)
 {
-#if XLNT_OFFER_WIDE_PATHS
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     open_stream(stream, xlnt::path(path).wstring());
 #elif XLNT_HAS_FEATURE(FILESYSTEM)
     errno = 0;
@@ -88,7 +88,7 @@ void open_stream(std::ifstream &stream, std::u8string_view path)
 
 void open_stream(std::ofstream &stream, std::u8string_view path)
 {
-#if XLNT_OFFER_WIDE_PATHS
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     open_stream(stream, xlnt::path(path).wstring());
 #elif XLNT_HAS_FEATURE(FILESYSTEM)
     errno = 0;

@@ -44,7 +44,7 @@
 
 namespace {
 
-#if XLNT_OS_WINDOWS
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
 
 char system_separator()
 {
@@ -115,7 +115,7 @@ std::vector<std::string> split_path(const std::string &path, char delim)
     return split;
 }
 
-#if XLNT_HAS_WIDE_PATHS
+#if XLNT_HAS_FEATURE(HAS_WIDE_PATHS)
 bool file_exists(const std::wstring &path)
 {
     struct _stat info;
@@ -261,7 +261,7 @@ const std::string &path::string() const
     return internal_;
 }
 
-#if XLNT_OS_WINDOWS
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
 std::wstring path::wstring() const
 {
     const std::string &path_str = string();
@@ -318,7 +318,7 @@ bool path::exists() const
 
 bool path::is_directory() const
 {
-#if XLNT_HAS_WIDE_PATHS
+#if XLNT_HAS_FEATURE(HAS_WIDE_PATHS)
     return directory_exists(wstring());
 #else
     return directory_exists(string());
@@ -327,7 +327,7 @@ bool path::is_directory() const
 
 bool path::is_file() const
 {
-#if XLNT_HAS_WIDE_PATHS
+#if XLNT_HAS_FEATURE(HAS_WIDE_PATHS)
     return file_exists(wstring());
 #else
     return file_exists(string());
@@ -338,7 +338,7 @@ bool path::is_file() const
 
 std::string path::read_contents() const
 {
-#if XLNT_OFFER_WIDE_PATHS
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     std::ifstream f;
     detail::open_stream(f, wstring());
 #else

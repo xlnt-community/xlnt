@@ -31,7 +31,7 @@
 #include <vector>
 
 #include <xlnt/xlnt_config.hpp>
-#include <xlnt/utils/environment.hpp>
+#include <xlnt/internal/features.hpp>
 
 namespace xml {
 class parser;
@@ -103,7 +103,7 @@ public:
     /// </summary>
     void open(const std::string &filename);
 
-#if XLNT_OFFER_WIDE_PATHS
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS) // test in your code with: #if XLNT_OFFER_WIDE_PATHS
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.

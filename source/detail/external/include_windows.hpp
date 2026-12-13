@@ -23,9 +23,9 @@
 // @author: see AUTHORS file
 #pragma once
 
-#include <xlnt/utils/environment.hpp>
+#include <xlnt/internal/features.hpp>
 
-#if XLNT_OS_WINDOWS
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
 
 #pragma push_macro("NOMINMAX")
 #pragma push_macro("UNICODE")
@@ -55,4 +55,4 @@
 #pragma pop_macro("UNICODE")
 #pragma pop_macro("NOMINMAX")
 
-#endif // XLNT_OS_WINDOWS
+#endif // XLNT_HAS_FEATURE(OS_WINDOWS)
