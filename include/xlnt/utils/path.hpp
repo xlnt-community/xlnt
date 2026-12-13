@@ -128,7 +128,7 @@ public:
     /// </summary>
     const std::string &string() const;
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(OS_WINDOWS) // test in your code with: #if XLNT_OS_WINDOWS
     /// <summary>
     /// Create a wstring representing this path separated by the provided
     /// separator or the system-default separator if not provided.

@@ -34,7 +34,7 @@ namespace detail {
 
 void open_stream(std::ifstream &stream, const std::string &path)
 {
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     open_stream(stream, xlnt::path(path).wstring());
 #else
     errno = 0;
@@ -44,7 +44,7 @@ void open_stream(std::ifstream &stream, const std::string &path)
 
 void open_stream(std::ofstream &stream, const std::string &path)
 {
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     open_stream(stream, xlnt::path(path).wstring());
 #else
     errno = 0;
@@ -52,24 +52,24 @@ void open_stream(std::ofstream &stream, const std::string &path)
 #endif
 }
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
 void open_stream(std::ifstream &stream, const std::wstring &path)
 {
     errno = 0;
-    stream.open(path, std::ios::binary);
+    stream.open(path.c_str(), std::ios::binary); // overload with std::wstring only exists on MSVC
 }
 
 void open_stream(std::ofstream &stream, const std::wstring &path)
 {
     errno = 0;
-    stream.open(path, std::ios::binary);
+    stream.open(path.c_str(), std::ios::binary); // overload with std::wstring only exists on MSVC
 }
 #endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
 void open_stream(std::ifstream &stream, std::u8string_view path)
 {
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     open_stream(stream, xlnt::path(path).wstring());
 #elif XLNT_HAS_FEATURE(FILESYSTEM)
     errno = 0;
@@ -88,7 +88,7 @@ void open_stream(std::ifstream &stream, std::u8string_view path)
 
 void open_stream(std::ofstream &stream, std::u8string_view path)
 {
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
     open_stream(stream, xlnt::path(path).wstring());
 #elif XLNT_HAS_FEATURE(FILESYSTEM)
     errno = 0;

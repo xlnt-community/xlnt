@@ -30,6 +30,7 @@
 #include <vector>
 
 #include <xlnt/xlnt_config.hpp>
+#include <xlnt/internal/features.hpp>
 
 namespace xml {
 class serializer;
@@ -88,7 +89,7 @@ public:
     /// </summary>
     void open(const std::string &filename);
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS) // test in your code with: #if XLNT_OFFER_WIDE_PATHS
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.
