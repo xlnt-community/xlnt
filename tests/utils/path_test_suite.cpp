@@ -36,7 +36,7 @@ public:
     {
         register_test(test_exists);
 #if XLNT_HAS_FEATURE(OS_WINDOWS)
-        register_test(test_msvc_empty_path_wide);
+        register_test(test_empty_path_wide);
 #endif
         register_test(test_append);
         register_test(test_parent);
@@ -67,7 +67,7 @@ public:
     }
 
 #if XLNT_HAS_FEATURE(OS_WINDOWS)
-    void test_msvc_empty_path_wide()
+    void test_empty_path_wide()
     {
         xlnt::path empty_path;
         std::wstring path_wide;
