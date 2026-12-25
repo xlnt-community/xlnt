@@ -359,10 +359,14 @@ std::string path::read_contents() const
 #else
     detail::open_stream(f, string());
 #endif
-    std::ostringstream ss;
-    ss << f.rdbuf();
 
-    return ss.str();
+    std::string contents;
+    f.seekg(0, std::ios::end);
+    contents.resize(f.tellg());
+    f.seekg(0, std::ios::beg);
+    f.read(&contents.at(0), contents.size());
+    f.close();
+    return contents;
 }
 
 // append
