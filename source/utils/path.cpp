@@ -26,7 +26,6 @@
 #include <cassert>
 #include <fstream>
 #include <iterator>
-#include <sstream>
 #include <sys/stat.h>
 
 #ifdef __APPLE__
@@ -37,13 +36,17 @@
 #include <unistd.h>
 #endif
 
+#include <xlnt/utils/exceptions.hpp>
 #include <xlnt/utils/path.hpp>
 #include <xlnt/utils/string_helpers.hpp>
 #include <detail/external/include_windows.hpp>
+#include <detail/serialization/open_stream.hpp>
+#include <detail/utils/error_helpers.hpp>
+#include <detail/utils/stream_helpers.hpp>
 
 namespace {
 
-#ifdef WIN32
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
 
 char system_separator()
 {
@@ -114,7 +117,7 @@ std::vector<std::string> split_path(const std::string &path, char delim)
     return split;
 }
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
 bool file_exists(const std::wstring &path)
 {
     struct _stat info;
@@ -153,9 +156,15 @@ path::path()
 {
 }
 
+template<typename T>
+void remove_copy(const std::basic_string<T> &input, std::basic_string<T> &output, T to_remove)
+{
+    std::remove_copy(input.begin(), input.end(), std::back_inserter(output), to_remove);
+}
+
 path::path(const std::string &path_string)
 {
-    std::remove_copy(path_string.begin(), path_string.end(), std::back_inserter(internal_), '\"');
+    remove_copy<char>(path_string, internal_, '\"');
 }
 
 path::path(const std::string &path_string, char sep)
@@ -173,6 +182,15 @@ path::path(const std::string &path_string, char sep)
         }
     }
 }
+
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+path::path(const std::wstring &path_string)
+{
+    std::wstring path_modified;
+    remove_copy<wchar_t>(path_string, path_modified, L'\"');
+    *this = append(path_modified);
+}
+#endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
 path::path(std::u8string_view path_string)
@@ -260,7 +278,7 @@ const std::string &path::string() const
     return internal_;
 }
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
 std::wstring path::wstring() const
 {
     const std::string &path_str = string();
@@ -317,7 +335,7 @@ bool path::exists() const
 
 bool path::is_directory() const
 {
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
     return directory_exists(wstring());
 #else
     return directory_exists(string());
@@ -326,7 +344,7 @@ bool path::is_directory() const
 
 bool path::is_file() const
 {
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
     return file_exists(wstring());
 #else
     return file_exists(string());
@@ -337,15 +355,78 @@ bool path::is_file() const
 
 std::string path::read_contents() const
 {
-#ifdef _MSC_VER
-    std::ifstream f(wstring());
-#else
-    std::ifstream f(string());
-#endif
-    std::ostringstream ss;
-    ss << f.rdbuf();
+    std::ifstream f;
+    // Exception handling could provide useful information about why errors have occurred.
+    xlnt::detail::stream_scoped_exception_mask<char> mask(f, std::istream::failbit | std::istream::badbit);
 
-    return ss.str();
+    try
+    {
+        detail::open_stream(f, *this);
+    }
+    catch (const std::exception &ex)
+    {
+        auto saved_errno = errno;
+        throw xlnt::invalid_file("Could not open file at path \"" + internal_ + "\". Reason: \"" + ex.what() +
+            "\" (internal error " + std::to_string(saved_errno) + ": " + detail::strerror_safe(saved_errno) + ")");
+    }
+
+    try
+    {
+        f.seekg(0, std::ios::end);
+    }
+    catch (const std::exception &ex)
+    {
+        throw xlnt::invalid_file("Could not seek to the end of the file at path \"" + internal_ +
+            "\". Reason: \"" + ex.what() + "\"");
+    }
+
+    std::fstream::pos_type file_size = 0;
+
+    try
+    {
+        file_size = f.tellg();
+    }
+    catch (const std::exception &ex)
+    {
+        throw xlnt::invalid_file("Could not determine the file size of the file at path \"" + internal_ +
+            "\". Reason: \"" + ex.what() + "\"");
+    }
+
+    if (file_size < 0)
+    {
+        throw xlnt::invalid_file("Could not determine the file size of the file at path \"" + internal_ +
+            "\". Expected a file size >= 0, but got a size of " + std::to_string(file_size));
+    }
+
+    if (file_size == 0)
+    {
+        return {};
+    }
+
+    std::string contents;
+    contents.resize(static_cast<std::size_t>(file_size));
+
+    try
+    {
+        f.seekg(0, std::ios::beg);
+    }
+    catch (const std::exception &ex)
+    {
+        throw xlnt::invalid_file("Could not seek to the beginning of the file at path \"" + internal_ +
+            "\". Reason: \"" + ex.what() + "\"");
+    }
+
+    try
+    {
+        f.read(&contents[0], contents.size());
+    }
+    catch (const std::exception &ex)
+    {
+        throw xlnt::invalid_file("Could not read file at path \"" + internal_ + "\". Expected " + std::to_string(file_size) +
+            " bytes, got " + std::to_string(f.gcount()) + ". Exception reason: \"" + ex.what() + "\"");
+    }
+
+    return contents;
 }
 
 // append
@@ -363,6 +444,25 @@ path path::append(const std::string &to_append) const
 
     return copy;
 }
+
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+path path::append(const std::wstring &to_append) const
+{
+    const int allocated_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), nullptr, 0, nullptr, nullptr);
+
+    if (allocated_size > 0)
+    {
+        std::string path_converted(allocated_size, '\0');
+        const int actual_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), &path_converted.at(0), allocated_size, nullptr, nullptr);
+        assert(allocated_size == actual_size); // unless a serious error happened, this MUST always be true!
+        return append(path_converted);
+    }
+    else
+    {
+        return *this;
+    }
+}
+#endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
 path path::append(std::u8string_view to_append) const

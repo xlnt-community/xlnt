@@ -27,13 +27,17 @@
 #include <fstream>
 #include <string>
 
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
+#include <detail/xlnt_config_impl.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
   #include <string_view>
 #endif
 
 namespace xlnt {
+
+class path;
+
 namespace detail {
 
 /// Opens a file stream at the specified path. On Windows, the path is
@@ -42,7 +46,7 @@ namespace detail {
 /// outside of the global language locale can be opened without issues.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
-void open_stream(std::ifstream &stream, const std::string &path);
+XLNT_API_INTERNAL void open_stream(std::ifstream &stream, const xlnt::path &path);
 
 /// Opens a file stream at the specified path. On Windows, the path is
 /// expected to be encoded as UTF-8 and will be converted internally
@@ -50,7 +54,23 @@ void open_stream(std::ifstream &stream, const std::string &path);
 /// outside of the global language locale can be opened without issues.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
-void open_stream(std::ofstream &stream, const std::string &path);
+XLNT_API_INTERNAL void open_stream(std::ofstream &stream, const xlnt::path &path);
+
+/// Opens a file stream at the specified path. On Windows, the path is
+/// expected to be encoded as UTF-8 and will be converted internally
+/// to UTF-16 before opening, so that files with special Unicode characters
+/// outside of the global language locale can be opened without issues.
+/// Resets errno to 0 before opening the file,
+/// so errno can be checked afterwards for the internal error.
+XLNT_API_INTERNAL void open_stream(std::ifstream &stream, const std::string &path);
+
+/// Opens a file stream at the specified path. On Windows, the path is
+/// expected to be encoded as UTF-8 and will be converted internally
+/// to UTF-16 before opening, so that files with special Unicode characters
+/// outside of the global language locale can be opened without issues.
+/// Resets errno to 0 before opening the file,
+/// so errno can be checked afterwards for the internal error.
+XLNT_API_INTERNAL void open_stream(std::ofstream &stream, const std::string &path);
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
 /// Opens a file stream at the specified path. On Windows, the path is
@@ -59,7 +79,7 @@ void open_stream(std::ofstream &stream, const std::string &path);
 /// outside of the global language locale can be opened without issues.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
-void open_stream(std::ifstream &stream, std::u8string_view path);
+XLNT_API_INTERNAL void open_stream(std::ifstream &stream, std::u8string_view path);
 
 /// Opens a file stream at the specified path. On Windows, the path is
 /// expected to be encoded as UTF-8 and will be converted internally
@@ -67,19 +87,19 @@ void open_stream(std::ifstream &stream, std::u8string_view path);
 /// outside of the global language locale can be opened without issues.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
-void open_stream(std::ofstream &stream, std::u8string_view path);
+XLNT_API_INTERNAL void open_stream(std::ofstream &stream, std::u8string_view path);
 #endif
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
 /// Opens a file stream at the specified path.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
-void open_stream(std::ifstream &stream, const std::wstring &path);
+XLNT_API_INTERNAL void open_stream(std::ifstream &stream, const std::wstring &path);
 
 /// Opens a file stream at the specified path.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
-void open_stream(std::ofstream &stream, const std::wstring &path);
+XLNT_API_INTERNAL void open_stream(std::ofstream &stream, const std::wstring &path);
 #endif
 
 } // namespace detail

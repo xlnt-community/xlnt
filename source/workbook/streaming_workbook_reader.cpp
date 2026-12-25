@@ -131,7 +131,7 @@ void streaming_workbook_reader::open(const std::string &filename)
     open(*stream_);
 }
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
 void streaming_workbook_reader::open(const std::wstring &filename)
 {
     stream_.reset(new std::ifstream());
@@ -143,7 +143,7 @@ void streaming_workbook_reader::open(const std::wstring &filename)
 void streaming_workbook_reader::open(const xlnt::path &filename)
 {
     stream_.reset(new std::ifstream());
-    xlnt::detail::open_stream(static_cast<std::ifstream &>(*stream_), filename.string());
+    xlnt::detail::open_stream(static_cast<std::ifstream &>(*stream_), filename);
     open(*stream_);
 }
 

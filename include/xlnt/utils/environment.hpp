@@ -80,3 +80,22 @@
      (XLNT_C_17 >= version && XLNT_HAS_CPP_VERSION(XLNT_CPP_20)) || \
      (XLNT_C_23 >= version && XLNT_HAS_CPP_VERSION(XLNT_CPP_26)) \
      ))
+
+
+#include <xlnt/internal/features.hpp>
+
+/// <summary>
+/// XLNT_HAS_FEATURE(feature) returns whether the `feature` is supported by the current build configuration.
+/// </summary>
+/// Currently, the following features can be tested (see xlnt/internal/features.hpp):
+///  - TO_CHARS: returns whether compliant std::from_chars and std::to_chars implementations are available
+///  - FILESYSTEM: returns whether a compliant std::filesystem implementations is available
+///  - STRING_VIEW: returns whether compliant std::string_view, std::wstring_view, std::u16string_view and
+///                 std::u32string_view implementations are available (note: std::u8string_view is part
+///                 of C++20 - see U8_STRING_VIEW below)
+///  - U8_CHAR: returns whether char8_t is supported by the compiler
+///  - LIB_U8_CHAR: returns whether char8_t is supported by the C++ Standard Library.
+///  - U8_STRING_VIEW: returns whether a compliant std::u8string_view implementation is available
+///  - OS_WINDOWS: returns whether the OS is Windows
+///  - WIDE_PATHS: returns whether wide strings (wchar_t / std::wstring) are available for use with filesystem paths
+///  - WIDE_STREAM_OPEN: returns whether wide strings (wchar_t / std::wstring) are available for use with std::fstream::open

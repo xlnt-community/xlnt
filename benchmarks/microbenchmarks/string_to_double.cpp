@@ -10,7 +10,7 @@
 #include <random>
 #include <sstream>
 #include <detail/serialization/serialisation_helpers.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 namespace {
 

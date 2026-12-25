@@ -57,7 +57,7 @@ class binary_test_suite : public test_suite
         register_test(test_writer_assign_string_empty);
         register_test(test_writer_assign_string_valid_narrow_string_to_char);
         register_test(test_writer_assign_string_valid_wide_string_to_wchar);
-#if XLNT_HAS_FEATURE(U8_STRING)
+#if XLNT_HAS_FEATURE(LIB_U8_CHAR)
         register_test(test_writer_assign_string_valid_u8string_to_char8);
 #endif
         register_test(test_writer_assign_string_valid_u16string_to_char16);
@@ -433,7 +433,7 @@ class binary_test_suite : public test_suite
         test_writer_assign_string_valid_string_to_char<wchar_t>(L"hi");
     }
 
-#if XLNT_HAS_FEATURE(U8_STRING)
+#if XLNT_HAS_FEATURE(LIB_U8_CHAR)
     void test_writer_assign_string_valid_u8string_to_char8()
     {
         test_writer_assign_string_valid_string_to_char<char8_t>(u8"hi");

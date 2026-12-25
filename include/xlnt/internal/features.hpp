@@ -23,7 +23,20 @@
 
 #pragma once
 
-#include <xlnt/utils/environment.hpp>
+#include <cstddef> // *must* be defined before XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN for the checks to work correctly in a compiler-agnostic manner
+
+// Header detection helper. Available beginning with C++17.
+#ifdef __has_include
+  #define XLNT_HAS_INCLUDE(HEADER_NAME) __has_include(HEADER_NAME)
+#else
+  #define XLNT_HAS_INCLUDE(HEADER_NAME) 0
+#endif
+
+// If available, allow using C++20 feature test macros for precise feature testing. Useful for compilers
+// that partially implement certain features.
+#if XLNT_HAS_INCLUDE(<version>)
+  #include <version>
+#endif
 
 // Checks that the specified C++ attribute is supported.
 // Note: this only works in C++20 and newer - see https://en.cppreference.com/cpp/feature_test#Attributes
@@ -69,33 +82,10 @@
 #endif
 
 
-// Header detection helper. Available beginning with C++17.
-#ifdef __has_include
-  #define XLNT_HAS_INCLUDE(HEADER_NAME) __has_include(HEADER_NAME)
-#else
-  #define XLNT_HAS_INCLUDE(HEADER_NAME) 0
-#endif
-
-// If available, allow using C++20 feature test macros for precise feature testing. Useful for compilers
-// that partially implement certain features.
-#if XLNT_HAS_INCLUDE(<version>)
-  #include <version>
-#endif
-
 // If you get a division by zero error, you probably misspelled the feature name.
 // Developer note: XLNT_DETAIL_FEATURE_##feature should be set to
 //    1: if feature is supported
 //    -1: if the feature is not supported
-/// <summary>
-/// Returns whether the `feature` is supported by the current build configuration.
-/// </summary>
-/// Currently, the following features could be tested:
-///  - TO_CHARS: returns whether compliant std::from_chars and std::to_chars implementations are available
-///  - STRING_VIEW: returns whether compliant std::string_view, std::wstring_view, std::u16string_view and
-///                 std::u32string_view implementations are available (note: std::u8string_view is part
-///                 of C++20 - see U8_STRING_VIEW below)
-///  - FILESYSTEM: returns whether a compliant std::filesystem implementations is available
-///  - U8_STRING_VIEW: returns whether a compliant std::u8string_view implementation is available
 #define XLNT_HAS_FEATURE(feature) (1/XLNT_DETAIL_FEATURE_##feature == 1)
 
 // Note: the first check ensures that a compiler partially implementing C++17 but implementing std::to_chars
@@ -107,32 +97,104 @@
   #define XLNT_DETAIL_FEATURE_TO_CHARS -1
 #endif
 
-#if defined(__cpp_lib_string_view) || XLNT_HAS_CPP_VERSION(XLNT_CPP_17)
-  #define XLNT_DETAIL_FEATURE_STRING_VIEW 1
-#else
-  #define XLNT_DETAIL_FEATURE_STRING_VIEW -1
-#endif
-
 #if defined(__cpp_lib_filesystem) || XLNT_HAS_CPP_VERSION(XLNT_CPP_17)
   #define XLNT_DETAIL_FEATURE_FILESYSTEM 1
 #else
   #define XLNT_DETAIL_FEATURE_FILESYSTEM -1
 #endif
 
-#if XLNT_HAS_FEATURE(STRING_VIEW) && defined(__cpp_lib_char8_t)
-  #define XLNT_DETAIL_FEATURE_U8_STRING_VIEW 1
+#if defined(__cpp_lib_string_view) || XLNT_HAS_CPP_VERSION(XLNT_CPP_17)
+  #define XLNT_DETAIL_FEATURE_STRING_VIEW 1
 #else
-  #define XLNT_DETAIL_FEATURE_U8_STRING_VIEW -1
-#endif
-
-#if defined(__cpp_lib_char8_t)
-  #define XLNT_DETAIL_FEATURE_U8_STRING 1
-#else
-  #define XLNT_DETAIL_FEATURE_U8_STRING -1
+  #define XLNT_DETAIL_FEATURE_STRING_VIEW -1
 #endif
 
 #if defined(__cpp_char8_t)
   #define XLNT_DETAIL_FEATURE_U8_CHAR 1
 #else
   #define XLNT_DETAIL_FEATURE_U8_CHAR -1
+#endif
+
+#if defined(__cpp_lib_char8_t)
+  #define XLNT_DETAIL_FEATURE_LIB_U8_CHAR 1
+#else
+  #define XLNT_DETAIL_FEATURE_LIB_U8_CHAR -1
+#endif
+
+#if XLNT_HAS_FEATURE(STRING_VIEW) && XLNT_HAS_FEATURE(LIB_U8_CHAR)
+  #define XLNT_DETAIL_FEATURE_U8_STRING_VIEW 1
+#else
+  #define XLNT_DETAIL_FEATURE_U8_STRING_VIEW -1
+#endif
+
+/// <summary>
+/// Specifies whether the OS is Windows.
+/// </summary>
+#if defined(_WIN32) || defined(_WIN64) || defined(__WIN32__) || defined(__TOS_WIN__) || defined(__NT__)
+    #define XLNT_DETAIL_FEATURE_OS_WINDOWS 1
+#else
+    #define XLNT_DETAIL_FEATURE_OS_WINDOWS -1
+#endif
+
+/// <summary>
+/// Checks whether wide strings can be used for path handling (e.g. _wfopen and similar functions). This is necessary on Windows,
+/// where narrow strings almost never use UTF-8 and thus cannot be used for paths containing Unicode characters,
+/// so using wide strings (with UTF-16 on Windows) is necessary for proper Unicode support.
+/// Cygwin / MSYS use UTF-8 paths on Windows and do not need special handling.
+///
+/// Note: regarding the "almost never" part mentioned above: it is possible to use Unicode on Windows.
+/// Windows only supports UTF-8 as the active code page since Windows 10 1903 (May 2019 Update) and Windows Server 2022,
+/// and is not enabled by default. The easiest is to enforce UTF-8 code page using a manifest
+/// for your application: https://learn.microsoft.com/en-us/windows/apps/design/globalizing/use-utf8-code-page
+///
+/// For all other cases and operating systems, setting `std::locale::global` and/or `setlocale` to a UTF-8 encoding
+/// should work if the operating system supports UTF-8 character encodings.
+///
+/// Alternatively, XLNT_DETAIL_FEATURE_WIDE_PATHS can be used to check that Unicode paths are available on Windows.
+/// </summary>
+#if XLNT_HAS_FEATURE(OS_WINDOWS) && !defined(__CYGWIN__) && !defined(__MSYS__)
+    #define XLNT_DETAIL_FEATURE_WIDE_PATHS 1
+#else
+    #define XLNT_DETAIL_FEATURE_WIDE_PATHS -1
+#endif
+
+/// <summary>
+/// For a full explanation about why the following is needed, check the documentation of XLNT_DETAIL_FEATURE_WIDE_PATHS.
+/// The following is necessary because std::fstream::open does not contain overloads
+/// for const wchar_t* or const std::wstring& in the C++ standard: https://en.cppreference.com/cpp/io/basic_fstream/open
+/// Some of these overloads exist in certain compilers, but are compiler-specific.
+/// IMPORTANT: the following macro *must* be defined after <cstddef> is included so that all checks below work properly.
+/// </summary>
+#if defined(_LIBCPP_VERSION)
+    // libc++ (llvm-mingw, clang -stdlib=libc++, clang-cl -stdlib=libc++).
+    // libc++ 20+: 1 on Windows, 0 elsewhere.
+    #if _LIBCPP_VERSION >= 200000
+        #if _LIBCPP_HAS_OPEN_WITH_WCHAR
+            #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN 1
+        #else
+            #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN -1
+        #endif
+    #elif defined(_LIBCPP_HAS_OPEN_WITH_WCHAR) /* defined but valueless in libc++ 7 to 19 */
+        #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN 1
+    #else
+        #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN -1
+    #endif
+#elif defined(__GLIBCXX__)
+    // libstdc++ (MinGW-w64 GCC 9+, MinGW.org, clang + libstdc++,
+    // clang / icx configured with -stdlib=libstdc++ (e.g. MinGW clang, Linux icx)).
+    // Present only when built with _wfopen detection AND wchar_t enabled.
+    // GCC <= 8 does not define _GLIBCXX_HAVE__WFOPEN at all.
+    #if defined(_GLIBCXX_HAVE__WFOPEN) && _GLIBCXX_HAVE__WFOPEN && defined(_GLIBCXX_USE_WCHAR_T) && _GLIBCXX_USE_WCHAR_T
+        #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN 1
+    #else
+        #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN -1   // GCC <= 8, or no _wfopen
+    #endif
+#elif defined(_MSVC_STL_VERSION) /* VS2017 15.5 and newer; eventually useful if the MSVC STL is used with another compiler */ \
+        || defined(_MSC_VER) /* Pre-_MSVC_STL_VERSION Microsoft STL (until including VS2017 15.4) */
+    // Microsoft STL: MSVC (VS2005+), clang-cl, Intel icx/icx-cl, Intel classic icl.
+    // Wide const wchar_t* overloads present in all versions.
+    // Wide const std::wstring& overloads are only present in MSVC!
+    #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN 1
+#else
+    #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN -1   // unknown STL: safe default
 #endif

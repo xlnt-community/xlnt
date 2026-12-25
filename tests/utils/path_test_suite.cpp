@@ -24,7 +24,7 @@
 
 #include <xlnt/utils/path.hpp>
 #include <xlnt/utils/string_helpers.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 #include <helpers/path_helper.hpp>
 #include <helpers/temporary_file.hpp>
 #include <helpers/test_suite.hpp>
@@ -35,15 +35,21 @@ public:
     path_test_suite()
     {
         register_test(test_exists);
-#ifdef _MSC_VER
-        register_test(test_msvc_empty_path_wide);
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+        register_test(test_empty_path_wide);
 #endif
         register_test(test_append);
         register_test(test_parent);
         register_test(test_relative_to);
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+        register_test(test_append_wide);
+#endif
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
         register_test(test_append_u8);
 #endif
+        register_test(test_read_contents);
+        register_test(test_read_contents_empty);
+        register_test(test_read_contest_non_existing_file);
     }
 
     void test_exists()
@@ -56,17 +62,27 @@ public:
         }
 
         xlnt_assert(!temp.get_path().exists());
-        std::ofstream stream(temp.get_path().string());
+        std::ofstream stream;
+        path_helper::open_stream(stream, temp.get_path());
         xlnt_assert(temp.get_path().exists());
     }
 
-#ifdef _MSC_VER
-    void test_msvc_empty_path_wide()
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+    void test_empty_path_wide()
     {
         xlnt::path empty_path;
         std::wstring path_wide;
         xlnt_assert_throws_nothing(path_wide = empty_path.wstring());
         xlnt_assert(path_wide.empty());
+        std::string path_narrow;
+        xlnt_assert_throws_nothing(path_narrow = empty_path.string());
+        xlnt_assert(path_narrow.empty());
+
+        empty_path = empty_path.append(L"");
+        xlnt_assert_throws_nothing(path_wide = empty_path.wstring());
+        xlnt_assert(path_wide.empty());
+        xlnt_assert_throws_nothing(path_narrow = empty_path.string());
+        xlnt_assert(path_narrow.empty());
     }
 #endif
 
@@ -85,7 +101,7 @@ public:
         xlnt_assert_equals(xlnt::path("/").parent().string(), "/");
         xlnt_assert_equals(xlnt::path("/xl").parent().string(), "/");
         xlnt_assert_equals(xlnt::path("/xl/drawings").parent().string(), "/xl");
-#ifdef WIN32
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
         xlnt_assert_equals(xlnt::path("C:\\").parent().string(), "C:\\");
         xlnt_assert_equals(xlnt::path("C:\\xl").parent().string(), "C:\\");
         xlnt_assert_equals(xlnt::path("C:\\xl\\drawings").parent().string(), "C:\\xl");
@@ -117,7 +133,7 @@ public:
 
         // A relative path cannot be computed across different roots.
         xlnt_assert_equals(image.relative_to(xlnt::path("relative/base")).string(), image.string());
-#ifdef WIN32
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
         const auto windows_base = xlnt::path("C:\\xl\\drawings");
         const auto windows_target = xlnt::path("C:\\xl\\media\\image1.bmp");
         const auto windows_relative = windows_target.relative_to(windows_base);
@@ -129,6 +145,18 @@ public:
 #endif
     }
 
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+    void test_append_wide()
+    {
+        xlnt::path path(L"🤔🥳😇");
+        path = path.append(L"🍕🍟🍔");
+        xlnt_assert_equals(path.wstring(), L"🤔🥳😇/🍕🍟🍔");
+#if XLNT_HAS_FEATURE(U8_STRING_VIEW)
+        xlnt_assert_equals(path.string(), xlnt::to_char_ptr(u8"🤔🥳😇/🍕🍟🍔"));
+#endif
+    }
+#endif
+
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
     void test_append_u8()
     {
@@ -138,5 +166,33 @@ public:
     }
 #endif
 
+    void test_read_contents()
+    {
+        xlnt::path path("read_contents.txt");
+        std::ofstream out;
+        path_helper::open_stream(out, path);
+        out << "Hello, world!";
+        out.close();
+        std::string contents = path.read_contents();
+        xlnt_assert_equals(contents, "Hello, world!");
+    }
+
+    void test_read_contents_empty()
+    {
+        xlnt::path path("read_contents_empty.txt");
+        std::ofstream out;
+        path_helper::open_stream(out, path);
+        out.close();
+        std::string contents = path.read_contents();
+        xlnt_assert(contents.empty());
+    }
+
+    void test_read_contest_non_existing_file()
+    {
+        xlnt::path path("THIS FILE DOES NOT EXIST.txt");
+        std::string contents;
+        xlnt_assert_throws(contents = path.read_contents(), xlnt::invalid_file);
+        xlnt_assert(contents.empty());
+    }
 };
 static path_test_suite x;

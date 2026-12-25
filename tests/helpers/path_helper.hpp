@@ -6,7 +6,7 @@
 #include <xlnt/utils/exceptions.hpp>
 #include <xlnt/utils/path.hpp>
 #include <xlnt/utils/string_helpers.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
@@ -29,6 +29,24 @@
 class path_helper
 {
 public:
+    static void open_stream(std::ifstream &stream, const xlnt::path &path)
+    {
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+        stream.open(path.wstring().c_str(), std::ios::binary); // overload with std::wstring only exists on MSVC
+#else
+        stream.open(path.string(), std::ios::binary);
+#endif
+    }
+
+    static void open_stream(std::ofstream &stream, const xlnt::path &path)
+    {
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+        stream.open(path.wstring().c_str(), std::ios::binary); // overload with std::wstring only exists on MSVC
+#else
+        stream.open(path.string(), std::ios::binary);
+#endif
+    }
+
     static xlnt::path test_data_directory()
     {
         static const std::string data_dir = XLNT_U8(XLNT_TEST_DATA_DIR);
@@ -90,8 +108,10 @@ public:
             throw xlnt::exception("destination file already exists and overwrite==false for file at path \"" + destination.string() + "\"");
         }
 
-        std::ifstream src(source.string(), std::ios::binary);
-        std::ofstream dst(destination.string(), std::ios::binary);
+        std::ifstream src;
+        std::ofstream dst;
+        open_stream(src, source);
+        open_stream(dst, destination);
 
         dst << src.rdbuf();
     }
