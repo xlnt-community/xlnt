@@ -186,7 +186,7 @@ path::path(const std::wstring &path_string)
 {
     std::wstring path_modified;
     remove_copy<wchar_t>(path_string, path_modified, L'\"');
-    append(path_modified);
+    *this = append(path_modified);
 }
 #endif
 
@@ -384,18 +384,18 @@ path path::append(const std::string &to_append) const
 #if XLNT_HAS_FEATURE(OS_WINDOWS)
 path path::append(const std::wstring &to_append) const
 {
-    const int allocated_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), nullptr, 0);
+    const int allocated_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), nullptr, 0, nullptr, nullptr);
 
     if (allocated_size > 0)
     {
         std::string path_converted(allocated_size, '\0');
-        const int actual_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), &path_converted.at(0), allocated_size);
+        const int actual_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), &path_converted.at(0), allocated_size, nullptr, nullptr);
         assert(allocated_size == actual_size); // unless a serious error happened, this MUST always be true!
         return append(path_converted);
     }
     else
     {
-        return append("");
+        return *this;
     }
 }
 #endif

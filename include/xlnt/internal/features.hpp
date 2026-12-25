@@ -159,7 +159,7 @@
 #endif
 
 /// <summary>
-/// For a full explanation about why the following is needed, check the documentation of XLNT_HAS_WIDE_PATHS.
+/// For a full explanation about why the following is needed, check the documentation of XLNT_DETAIL_FEATURE_WIDE_PATHS.
 /// The following is necessary because std::fstream::open does not contain overloads
 /// for const wchar_t* or const std::wstring& in the C++ standard: https://en.cppreference.com/cpp/io/basic_fstream/open
 /// Some of these overloads exist in certain compilers, but are compiler-specific.
