@@ -281,33 +281,45 @@ std::string manifest::register_relationship(const class relationship &rel)
 std::unordered_map<std::string, std::string> manifest::unregister_relationship(const uri &source, const std::string &rel_id)
 {
     // This shouldn't happen, but just in case...
-    if (rel_id.substr(0, 3) != "rId" || rel_id.size() < 4)
+    if (!has_relationship(source.path(), rel_id) && (rel_id.substr(0, 3) != "rId" || rel_id.size() < 4))
     {
         throw xlnt::invalid_parameter("invalid relationship id \"" + rel_id + "\"");
     }
 
     std::unordered_map<std::string, std::string> id_map;
-    size_t rel_index = 0;
-    detail::parse(rel_id.substr(3), rel_index);
     auto &part_rels = relationships_.at(source.path());
 
-    for (auto i = rel_index; i <= part_rels.size() + 1; ++i)
+    if (part_rels.erase(rel_id) == 0)
     {
-        auto old_id = "rId" + std::to_string(i);
+        return id_map;
+    }
 
-        // Don't re-add the relationship to be deleted
-        if (i > rel_index)
+    size_t rel_index = 0;
+    detail::parse(rel_id.substr(std::min<std::size_t>(rel_id.size(), 3)), rel_index);
+
+    if (rel_id != "rId" + std::to_string(rel_index))
+    {
+        // Other applications may use IDs in any format, so there is nothing to shift.
+        return id_map;
+    }
+
+    // Shift the relationships directly following the deleted one down by one (e.g. rId7->rId6).
+    // The IDs of a loaded file may have gaps. Relationships after a gap keep their ID.
+    for (auto i = rel_index + 1;; ++i)
+    {
+        const auto old_id = "rId" + std::to_string(i);
+        const auto old_rel = part_rels.find(old_id);
+
+        if (old_rel == part_rels.end())
         {
-            // Shift all relationships with IDs greater than the deleted one
-            // down by one (e.g. rId7->rId6).
-            auto new_id = "rId" + std::to_string(i - 1);
-            const auto &old_rel = part_rels.at(old_id);
-            register_relationship(xlnt::relationship(new_id, old_rel.type(),
-                old_rel.source(), old_rel.target(), old_rel.target_mode()));
-            id_map[old_id] = new_id;
+            break;
         }
 
+        const auto new_id = "rId" + std::to_string(i - 1);
+        register_relationship(xlnt::relationship(new_id, old_rel->second.type(),
+            old_rel->second.source(), old_rel->second.target(), old_rel->second.target_mode()));
         part_rels.erase(old_id);
+        id_map[old_id] = new_id;
     }
 
     return id_map;

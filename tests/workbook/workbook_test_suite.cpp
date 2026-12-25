@@ -99,6 +99,9 @@ public:
         register_test(test_Issue494);
         register_test(test_Issue90);
         register_test(test_Issue109);
+        register_test(test_save_arbitrary_relationship_ids);
+        register_test(test_modify_arbitrary_relationship_ids);
+        register_test(test_unregister_relationship);
         register_test(test_style);
         register_test(test_builtin_style);
         register_test(test_thumbnail);
@@ -1083,6 +1086,89 @@ public:
 
         auto ws = wb.active_sheet();
         xlnt_assert_throws_nothing(ws.title());
+    }
+
+    // The relationship IDs in this file start with rId2, have gaps or do not begin with "rId",
+    // as in files written by e.g. ClosedXML and the Open XML SDK. The titles of parts are empty.
+    void test_save_arbitrary_relationship_ids()
+    {
+        xlnt::workbook wb;
+        wb.load(path_helper::test_file("21_arbitrary_relationship_ids.xlsx"));
+
+        temporary_file temp_file;
+        xlnt_assert_throws_nothing(wb.save(temp_file.get_path()));
+
+        xlnt::workbook saved;
+        xlnt_assert_throws_nothing(saved.load(temp_file.get_path()));
+        xlnt_assert_equals(saved.sheet_titles(), std::vector<std::string>({"First", "Second"}));
+
+        auto first = saved.sheet_by_title("First");
+        xlnt_assert_equals(first.cell("A1").value<std::string>(), "first text");
+        xlnt_assert_equals(first.cell("A1").hyperlink().url(), "https://example.com/");
+        xlnt_assert_equals(first.cell("A2").value<int>(), 1);
+
+        auto second = saved.sheet_by_title("Second");
+        xlnt_assert_equals(second.cell("A1").value<std::string>(), "second text");
+        xlnt_assert_equals(second.cell("A2").value<int>(), 2);
+    }
+
+    void test_modify_arbitrary_relationship_ids()
+    {
+        xlnt::workbook wb;
+        wb.load(path_helper::test_file("21_arbitrary_relationship_ids.xlsx"));
+
+        const auto workbook_path = wb.manifest().relationship(xlnt::path("/"),
+            xlnt::relationship_type::office_document).target().path();
+        const auto relationship_count = wb.manifest().relationships(workbook_path).size();
+
+        auto third = wb.create_sheet();
+        third.title("Third");
+        third.cell("A2").value(3);
+        xlnt_assert_equals(wb.manifest().relationships(workbook_path).size(), relationship_count + 1);
+
+        wb.remove_sheet(wb.sheet_by_title("First"));
+        xlnt_assert_equals(wb.manifest().relationships(workbook_path).size(), relationship_count);
+
+        temporary_file temp_file;
+        xlnt_assert_throws_nothing(wb.save(temp_file.get_path()));
+
+        xlnt::workbook saved;
+        xlnt_assert_throws_nothing(saved.load(temp_file.get_path()));
+        xlnt_assert_equals(saved.sheet_titles(), std::vector<std::string>({"Second", "Third"}));
+        xlnt_assert_equals(saved.sheet_by_title("Second").cell("A1").value<std::string>(), "second text");
+        xlnt_assert_equals(saved.sheet_by_title("Third").cell("A2").value<int>(), 3);
+    }
+
+    void test_unregister_relationship()
+    {
+        const xlnt::uri source("xl/workbook.xml");
+        const xlnt::path part("xl/workbook.xml");
+
+        xlnt::manifest m;
+        for (const auto &id : {"rId1", "rId2", "rId3", "rId6", "R8ed5f7fd73964d11"})
+        {
+            m.register_relationship(xlnt::relationship(id, xlnt::relationship_type::worksheet, source,
+                xlnt::uri(std::string(id) + ".xml"), xlnt::target_mode::internal));
+        }
+
+        // only the IDs directly following the deleted one are shifted down
+        const auto id_map = m.unregister_relationship(source, "rId2");
+        xlnt_assert_equals(id_map.size(), 1);
+        xlnt_assert_equals(id_map.at("rId3"), "rId2");
+        xlnt_assert_equals(m.relationship(part, "rId1").target().to_string(), "rId1.xml");
+        xlnt_assert_equals(m.relationship(part, "rId2").target().to_string(), "rId3.xml");
+        xlnt_assert(!m.has_relationship(part, "rId3"));
+        xlnt_assert_equals(m.relationship(part, "rId6").target().to_string(), "rId6.xml");
+
+        // IDs in another format are deleted without any shift
+        xlnt_assert(m.unregister_relationship(source, "R8ed5f7fd73964d11").empty());
+        xlnt_assert(!m.has_relationship(part, "R8ed5f7fd73964d11"));
+        xlnt_assert_equals(m.relationships(part).size(), 3);
+
+        // unknown IDs do not change anything
+        xlnt_assert(m.unregister_relationship(source, "rId4").empty());
+        xlnt_assert_throws(m.unregister_relationship(source, "R8ed5f7fd73964d11"), xlnt::invalid_parameter);
+        xlnt_assert_equals(m.relationships(part).size(), 3);
     }
 
     void test_style()
