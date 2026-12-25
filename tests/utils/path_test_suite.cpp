@@ -47,6 +47,8 @@ public:
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
         register_test(test_append_u8);
 #endif
+        register_test(test_read_contents);
+        register_test(test_read_contents_empty);
     }
 
     void test_exists()
@@ -162,6 +164,27 @@ public:
         xlnt_assert_equals(path.string(), xlnt::to_char_ptr(u8"🤔🥳😇/🍕🍟🍔"));
     }
 #endif
+
+    void test_read_contents()
+    {
+        xlnt::path path("read_contents.txt");
+        std::ofstream out;
+        xlnt::detail::open_stream(out, path);
+        out << "Hello, world!";
+        out.close();
+        std::string contents = path.read_contents();
+        xlnt_assert_equals(contents, "Hello, world!");
+    }
+
+    void test_read_contents_empty()
+    {
+        xlnt::path path("read_contents_empty.txt");
+        std::ofstream out;
+        xlnt::detail::open_stream(out, path);
+        out.close();
+        std::string contents = path.read_contents();
+        xlnt_assert(contents.empty());
+    }
 
 };
 static path_test_suite x;

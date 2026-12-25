@@ -360,7 +360,7 @@ std::string path::read_contents() const
     f.seekg(0, std::ios::end);
     contents.resize(f.tellg());
     f.seekg(0, std::ios::beg);
-    f.read(&contents.at(0), contents.size());
+    f.read(&contents[0], contents.size());
     f.close();
     return contents;
 }
