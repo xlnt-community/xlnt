@@ -353,11 +353,11 @@ bool path::is_file() const
 
 std::string path::read_contents() const
 {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
     std::ifstream f;
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
     detail::open_stream(f, wstring());
 #else
-    std::ifstream f(string());
+    detail::open_stream(f, string());
 #endif
     std::ostringstream ss;
     ss << f.rdbuf();
