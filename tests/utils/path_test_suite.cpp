@@ -62,7 +62,7 @@ public:
 
         xlnt_assert(!temp.get_path().exists());
         std::ofstream stream;
-        xlnt::detail::open_stream(stream, temp.get_path());
+        path_helper::open_stream(stream, temp.get_path());
         xlnt_assert(temp.get_path().exists());
     }
 
@@ -169,7 +169,7 @@ public:
     {
         xlnt::path path("read_contents.txt");
         std::ofstream out;
-        xlnt::detail::open_stream(out, path);
+        path_helper::open_stream(out, path);
         out << "Hello, world!";
         out.close();
         std::string contents = path.read_contents();
@@ -180,7 +180,7 @@ public:
     {
         xlnt::path path("read_contents_empty.txt");
         std::ofstream out;
-        xlnt::detail::open_stream(out, path);
+        path_helper::open_stream(out, path);
         out.close();
         std::string contents = path.read_contents();
         xlnt_assert(contents.empty());

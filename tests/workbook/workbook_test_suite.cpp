@@ -821,7 +821,7 @@ public:
         xlnt::workbook wb_path(file);
         // ctor from ifstream
         std::ifstream file_reader;
-        xlnt::detail::open_stream(file_reader, file);
+        path_helper::open_stream(file_reader, file);
         xlnt_assert(wb_path.compare(xlnt::workbook(file_reader), false));
         // load with string
         xlnt::workbook wb_load1;
@@ -841,12 +841,12 @@ public:
         // load with istream
         xlnt::workbook wb_load4;
         std::ifstream file_reader2;
-        xlnt::detail::open_stream(file_reader2, file);
+        path_helper::open_stream(file_reader2, file);
         wb_load4.load(file_reader2);
         xlnt_assert(wb_path.compare(wb_load4, false));
         // load with vector
         std::ifstream file_reader3;
-        xlnt::detail::open_stream(file_reader3, file);
+        path_helper::open_stream(file_reader3, file);
         file_reader3.unsetf(std::ios::skipws);
         std::vector<uint8_t> data(std::istream_iterator<uint8_t>{file_reader3},
             std::istream_iterator<uint8_t>());
@@ -872,7 +872,7 @@ public:
         xlnt::workbook wb_path(file, password);
         // ctor from ifstream
         std::ifstream file_reader;
-        xlnt::detail::open_stream(file_reader, file);
+        path_helper::open_stream(file_reader, file);
         xlnt_assert(wb_path.compare(xlnt::workbook(file_reader, password), false));
         // load with string
         xlnt::workbook wb_load1;
@@ -892,12 +892,12 @@ public:
         // load with istream
         xlnt::workbook wb_load4;
         std::ifstream file_reader2;
-        xlnt::detail::open_stream(file_reader2, file);
+        path_helper::open_stream(file_reader2, file);
         wb_load4.load(file_reader2, password);
         xlnt_assert(wb_path.compare(wb_load4, false));
         // load with vector
         std::ifstream file_reader3;
-        xlnt::detail::open_stream(file_reader3, file);
+        path_helper::open_stream(file_reader3, file);
         file_reader3.unsetf(std::ios::skipws);
         std::vector<uint8_t> data(std::istream_iterator<uint8_t>{file_reader3},
             std::istream_iterator<uint8_t>());
@@ -931,7 +931,7 @@ public:
         xlnt_assert_throws(xlnt::workbook{file}, xlnt::invalid_password); // also invalid with no password
         // ctor from ifstream
         std::ifstream file_reader;
-        xlnt::detail::open_stream(file_reader, file);
+        path_helper::open_stream(file_reader, file);
         xlnt_assert_throws(xlnt::workbook(file_reader, invalid_password), xlnt::invalid_password);
         xlnt_assert_throws(xlnt::workbook{file_reader}, xlnt::invalid_password); // also invalid with no password
         // load with string
@@ -951,12 +951,12 @@ public:
         // load with istream
         xlnt::workbook wb_load4;
         std::ifstream file_reader2;
-        xlnt::detail::open_stream(file_reader2, file);
+        path_helper::open_stream(file_reader2, file);
         xlnt_assert_throws(wb_load4.load(file_reader2, invalid_password), xlnt::invalid_password);
         xlnt_assert_throws(wb_load4.load(file_reader2), xlnt::invalid_password); // also invalid with no password
         // load with vector
         std::ifstream file_reader3;
-        xlnt::detail::open_stream(file_reader3, file);
+        path_helper::open_stream(file_reader3, file);
         file_reader3.unsetf(std::ios::skipws);
         std::vector<uint8_t> data(std::istream_iterator<uint8_t>{file_reader3},
             std::istream_iterator<uint8_t>());
@@ -983,7 +983,7 @@ public:
         xlnt_assert_throws(xlnt::workbook{file}, xlnt::invalid_file);
         // ctor from ifstream
         std::ifstream file_reader;
-        xlnt::detail::open_stream(file_reader, file);
+        path_helper::open_stream(file_reader, file);
         xlnt_assert_throws(xlnt::workbook{file_reader}, xlnt::invalid_file);
         // load with string
         xlnt::workbook wb_load1;
@@ -1002,12 +1002,12 @@ public:
         // load with istream
         xlnt::workbook wb_load4;
         std::ifstream file_reader2;
-        xlnt::detail::open_stream(file_reader2, file);
+        path_helper::open_stream(file_reader2, file);
         xlnt_assert_throws(wb_load4.load(file_reader2), xlnt::invalid_file);
         xlnt_assert_throws(wb_load4.load(file_reader2, invalid_password), xlnt::invalid_file);
         // load with vector
         std::ifstream file_reader3;
-        xlnt::detail::open_stream(file_reader3, file);
+        path_helper::open_stream(file_reader3, file);
         file_reader3.unsetf(std::ios::skipws);
         std::vector<uint8_t> data(std::istream_iterator<uint8_t>{file_reader3},
             std::istream_iterator<uint8_t>());

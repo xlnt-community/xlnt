@@ -111,7 +111,7 @@ public:
         wb.save("temp.xlsx");
 
         std::ifstream file_stream;
-        xlnt::detail::open_stream(file_stream, file);
+        path_helper::open_stream(file_stream, file);
         auto file_data = xlnt::detail::to_vector(file_stream);
 
         return xml_helper::xlsx_archives_match(wb_data, file_data);
@@ -705,7 +705,7 @@ public:
         source_workbook.save("temp" + source.filename());
 
         std::ifstream source_stream;
-        xlnt::detail::open_stream(source_stream, source);
+        path_helper::open_stream(source_stream, source);
 
         return xml_helper::xlsx_archives_match(xlnt::detail::to_vector(source_stream), destination);
     }
@@ -714,7 +714,7 @@ public:
     bool round_trip_matches_rw(const xlnt::path &source, const T &password)
     {
         std::ifstream source_stream;
-        xlnt::detail::open_stream(source_stream, source);
+        path_helper::open_stream(source_stream, source);
         auto source_data = xlnt::detail::to_vector(source_stream);
 
         xlnt::workbook source_workbook;
