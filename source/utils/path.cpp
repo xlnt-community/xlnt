@@ -382,7 +382,7 @@ path path::append(const std::string &to_append) const
 }
 
 #if XLNT_HAS_FEATURE(OS_WINDOWS)
-path path::append(const std::wstring &to_append)
+path path::append(const std::wstring &to_append) const
 {
     const int allocated_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), nullptr, 0);
 

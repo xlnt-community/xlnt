@@ -74,7 +74,7 @@ public:
         xlnt_assert_throws_nothing(path_narrow = empty_path.string());
         xlnt_assert(path_narrow.empty());
 
-        empty_path.append(L"");
+        empty_path = empty_path.append(L"");
         xlnt_assert_throws_nothing(path_wide = empty_path.wstring());
         xlnt_assert(path_wide.empty());
         xlnt_assert_throws_nothing(path_narrow = empty_path.string());
