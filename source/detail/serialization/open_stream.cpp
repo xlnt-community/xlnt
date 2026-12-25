@@ -32,6 +32,24 @@
 namespace xlnt {
 namespace detail {
 
+void open_stream(std::ifstream &stream, const xlnt::path &path)
+{
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+    open_stream(stream, path.wstring());
+#else
+    open_stream(stream, path.string());
+#endif
+}
+
+void open_stream(std::ofstream &stream, const xlnt::path &path)
+{
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+    open_stream(stream, path.wstring());
+#else
+    open_stream(stream, path.string());
+#endif
+}
+
 void open_stream(std::ifstream &stream, const std::string &path)
 {
 #if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)

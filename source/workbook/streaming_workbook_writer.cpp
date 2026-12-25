@@ -92,7 +92,7 @@ void streaming_workbook_writer::open(const std::wstring &filename)
 void streaming_workbook_writer::open(const xlnt::path &filename)
 {
     stream_.reset(new std::ofstream());
-    xlnt::detail::open_stream(static_cast<std::ofstream &>(*stream_), filename.string());
+    xlnt::detail::open_stream(static_cast<std::ofstream &>(*stream_), filename);
     open(*stream_);
 }
 

@@ -1024,7 +1024,7 @@ void workbook::load(const path &filename)
     {
         // Exception handling could provide useful information about why errors have occurred.
         xlnt::detail::stream_scoped_exception_mask<char> mask(file_stream, std::istream::failbit | std::istream::badbit);
-        open_stream(file_stream, filename.string());
+        open_stream(file_stream, filename);
     }
     catch (const std::exception &ex)
     {
@@ -1050,7 +1050,7 @@ void workbook::load_internal(const xlnt::path &filename, const T &password)
     {
         // Exception handling could provide useful information about why errors have occurred.
         xlnt::detail::stream_scoped_exception_mask<char> mask(file_stream, std::istream::failbit | std::istream::badbit);
-        open_stream(file_stream, filename.string());
+        open_stream(file_stream, filename);
     }
     catch (const std::exception &ex)
     {
@@ -1171,7 +1171,7 @@ void workbook::save(const std::string &filename, const std::string &password) co
 void workbook::save(const path &filename) const
 {
     std::ofstream file_stream;
-    open_stream(file_stream, filename.string());
+    open_stream(file_stream, filename);
     save(file_stream);
 }
 
@@ -1179,7 +1179,7 @@ template <typename T>
 void workbook::save_internal(const xlnt::path &filename, const T &password) const
 {
     std::ofstream file_stream;
-    open_stream(file_stream, filename.string());
+    open_stream(file_stream, filename);
     save(file_stream, password);
 }
 

@@ -7,6 +7,7 @@
 #include <xlnt/utils/path.hpp>
 #include <xlnt/utils/string_helpers.hpp>
 #include <xlnt/utils/environment.hpp>
+#include <detail/serialization/open_stream.hpp>
 
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
@@ -90,8 +91,10 @@ public:
             throw xlnt::exception("destination file already exists and overwrite==false for file at path \"" + destination.string() + "\"");
         }
 
-        std::ifstream src(source.string(), std::ios::binary);
-        std::ofstream dst(destination.string(), std::ios::binary);
+        std::ifstream src;
+        std::ofstream dst;
+        xlnt::detail::open_stream(src, source);
+        xlnt::detail::open_stream(dst, destination);
 
         dst << src.rdbuf();
     }

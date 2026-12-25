@@ -35,7 +35,26 @@
 #endif
 
 namespace xlnt {
+
+class path;
+
 namespace detail {
+
+/// Opens a file stream at the specified path. On Windows, the path is
+/// expected to be encoded as UTF-8 and will be converted internally
+/// to UTF-16 before opening, so that files with special Unicode characters
+/// outside of the global language locale can be opened without issues.
+/// Resets errno to 0 before opening the file,
+/// so errno can be checked afterwards for the internal error.
+XLNT_API_INTERNAL void open_stream(std::ifstream &stream, const xlnt::path &path);
+
+/// Opens a file stream at the specified path. On Windows, the path is
+/// expected to be encoded as UTF-8 and will be converted internally
+/// to UTF-16 before opening, so that files with special Unicode characters
+/// outside of the global language locale can be opened without issues.
+/// Resets errno to 0 before opening the file,
+/// so errno can be checked afterwards for the internal error.
+XLNT_API_INTERNAL void open_stream(std::ofstream &stream, const xlnt::path &path);
 
 /// Opens a file stream at the specified path. On Windows, the path is
 /// expected to be encoded as UTF-8 and will be converted internally

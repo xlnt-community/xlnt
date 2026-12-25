@@ -354,11 +354,7 @@ bool path::is_file() const
 std::string path::read_contents() const
 {
     std::ifstream f;
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
-    detail::open_stream(f, wstring());
-#else
-    detail::open_stream(f, string());
-#endif
+    detail::open_stream(f, *this);
 
     std::string contents;
     f.seekg(0, std::ios::end);

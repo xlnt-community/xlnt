@@ -59,7 +59,8 @@ public:
         }
 
         xlnt_assert(!temp.get_path().exists());
-        std::ofstream stream(temp.get_path().string());
+        std::ofstream stream;
+        xlnt::detail::open_stream(stream, temp.get_path());
         xlnt_assert(temp.get_path().exists());
     }
 
