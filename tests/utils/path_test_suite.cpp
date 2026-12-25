@@ -49,6 +49,7 @@ public:
 #endif
         register_test(test_read_contents);
         register_test(test_read_contents_empty);
+        register_test(test_read_contest_non_existing_file);
     }
 
     void test_exists()
@@ -186,5 +187,12 @@ public:
         xlnt_assert(contents.empty());
     }
 
+    void test_read_contest_non_existing_file()
+    {
+        xlnt::path path("THIS FILE DOES NOT EXIST.txt");
+        std::string contents;
+        xlnt_assert_throws(contents = path.read_contents(), xlnt::invalid_file);
+        xlnt_assert(contents.empty());
+    }
 };
 static path_test_suite x;

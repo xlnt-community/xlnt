@@ -26,7 +26,6 @@
 #include <cassert>
 #include <fstream>
 #include <iterator>
-#include <sstream>
 #include <sys/stat.h>
 
 #ifdef __APPLE__
@@ -37,10 +36,13 @@
 #include <unistd.h>
 #endif
 
+#include <xlnt/utils/exceptions.hpp>
 #include <xlnt/utils/path.hpp>
 #include <xlnt/utils/string_helpers.hpp>
 #include <detail/external/include_windows.hpp>
 #include <detail/serialization/open_stream.hpp>
+#include <detail/utils/error_helpers.hpp>
+#include <detail/utils/stream_helpers.hpp>
 
 namespace {
 
@@ -354,14 +356,76 @@ bool path::is_file() const
 std::string path::read_contents() const
 {
     std::ifstream f;
-    detail::open_stream(f, *this);
+    // Exception handling could provide useful information about why errors have occurred.
+    xlnt::detail::stream_scoped_exception_mask<char> mask(f, std::istream::failbit | std::istream::badbit);
+
+    try
+    {
+        detail::open_stream(f, *this);
+    }
+    catch (const std::exception &ex)
+    {
+        auto saved_errno = errno;
+        throw xlnt::invalid_file("Could not open file at path \"" + internal_ + "\". Reason: \"" + ex.what() +
+            "\" (internal error " + std::to_string(saved_errno) + ": " + detail::strerror_safe(saved_errno) + ")");
+    }
+
+    try
+    {
+        f.seekg(0, std::ios::end);
+    }
+    catch (const std::exception &ex)
+    {
+        throw xlnt::invalid_file("Could not seek to the end of the file at path \"" + internal_ +
+            "\". Reason: \"" + ex.what() + "\"");
+    }
+
+    std::fstream::pos_type file_size = 0;
+
+    try
+    {
+        file_size = f.tellg();
+    }
+    catch (const std::exception &ex)
+    {
+        throw xlnt::invalid_file("Could not determine the file size of the file at path \"" + internal_ +
+            "\". Reason: \"" + ex.what() + "\"");
+    }
+
+    if (file_size < 0)
+    {
+        throw xlnt::invalid_file("Could not determine the file size of the file at path \"" + internal_ +
+            "\". Expected a file size >= 0, but got a size of " + std::to_string(file_size));
+    }
+
+    if (file_size == 0)
+    {
+        return {};
+    }
 
     std::string contents;
-    f.seekg(0, std::ios::end);
-    contents.resize(f.tellg());
-    f.seekg(0, std::ios::beg);
-    f.read(&contents[0], contents.size());
-    f.close();
+    contents.resize(static_cast<std::size_t>(file_size));
+
+    try
+    {
+        f.seekg(0, std::ios::beg);
+    }
+    catch (const std::exception &ex)
+    {
+        throw xlnt::invalid_file("Could not seek to the beginning of the file at path \"" + internal_ +
+            "\". Reason: \"" + ex.what() + "\"");
+    }
+
+    try
+    {
+        f.read(&contents[0], contents.size());
+    }
+    catch (const std::exception &ex)
+    {
+        throw xlnt::invalid_file("Could not read file at path \"" + internal_ + "\". Expected " + std::to_string(file_size) +
+            " bytes, got " + std::to_string(f.gcount()) + ". Exception reason: \"" + ex.what() + "\"");
+    }
+
     return contents;
 }
 

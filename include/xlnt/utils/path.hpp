@@ -183,6 +183,7 @@ public:
     /// <summary>
     /// Open the file pointed to by this path and return a string containing
     /// the files contents.
+    /// If the file does not exist at the specified path, an xlnt::invalid_file exception will be thrown.
     /// </summary>
     std::string read_contents() const;
 
