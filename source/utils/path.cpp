@@ -154,9 +154,15 @@ path::path()
 {
 }
 
+template<typename T>
+void remove_copy(const std::basic_string<T> &input, std::basic_string<T> &output, T to_remove)
+{
+    std::remove_copy(input.begin(), input.end(), std::back_inserter(output), to_remove);
+}
+
 path::path(const std::string &path_string)
 {
-    std::remove_copy(path_string.begin(), path_string.end(), std::back_inserter(internal_), '\"');
+    remove_copy<char>(path_string, internal_, '\"');
 }
 
 path::path(const std::string &path_string, char sep)
@@ -174,6 +180,15 @@ path::path(const std::string &path_string, char sep)
         }
     }
 }
+
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+path::path(const std::wstring &path_string)
+{
+    std::wstring path_modified;
+    remove_copy<wchar_t>(path_string, path_modified, L'\"');
+    append(path_modified);
+}
+#endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
 path::path(std::u8string_view path_string)
@@ -365,6 +380,25 @@ path path::append(const std::string &to_append) const
 
     return copy;
 }
+
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+path path::append(const std::wstring &to_append)
+{
+    const int allocated_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), nullptr, 0);
+
+    if (allocated_size > 0)
+    {
+        std::string path_converted(allocated_size, '\0');
+        const int actual_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), &path_converted.at(0), allocated_size);
+        assert(allocated_size == actual_size); // unless a serious error happened, this MUST always be true!
+        return append(path_converted);
+    }
+    else
+    {
+        return append("");
+    }
+}
+#endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
 path path::append(std::u8string_view to_append) const

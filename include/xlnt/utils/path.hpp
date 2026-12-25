@@ -63,6 +63,13 @@ public:
     /// </summary>
     path(const std::string &path_string, char sep);
 
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+    /// <summary>
+    /// Counstruct a path from a wstring representing the path.
+    /// </summary>
+    explicit path(const std::string &path_string);
+#endif
+
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
     /// <summary>
     /// Counstruct a path from a string representing the path.
@@ -185,6 +192,13 @@ public:
     /// Append the provided part to this path and return the result.
     /// </summary>
     path append(const std::string &to_append) const;
+
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+    /// <summary>
+    /// Append the provided part to this path and return the result.
+    /// </summary>
+    path append(const std::wstring &to_append) const;
+#endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
     /// <summary>

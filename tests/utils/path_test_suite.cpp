@@ -41,6 +41,9 @@ public:
         register_test(test_append);
         register_test(test_parent);
         register_test(test_relative_to);
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+        register_test(test_append_wide);
+#endif
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
         register_test(test_append_u8);
 #endif
@@ -67,6 +70,15 @@ public:
         std::wstring path_wide;
         xlnt_assert_throws_nothing(path_wide = empty_path.wstring());
         xlnt_assert(path_wide.empty());
+        std::string path_narrow;
+        xlnt_assert_throws_nothing(path_narrow = empty_path.string());
+        xlnt_assert(path_narrow.empty());
+
+        empty_path.append(L"");
+        xlnt_assert_throws_nothing(path_wide = empty_path.wstring());
+        xlnt_assert(path_wide.empty());
+        xlnt_assert_throws_nothing(path_narrow = empty_path.string());
+        xlnt_assert(path_narrow.empty());
     }
 #endif
 
@@ -128,6 +140,18 @@ public:
         xlnt_assert_equals(other_drive.relative_to(xlnt::path("C:\\drawings")).string(), other_drive.string());
 #endif
     }
+
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
+    void test_append_wide()
+    {
+        xlnt::path path(L"🤔🥳😇");
+        path = path.append(L"🍕🍟🍔");
+        xlnt_assert_equals(path.wstring(), L"🤔🥳😇/🍕🍟🍔");
+#if XLNT_HAS_FEATURE(U8_STRING_VIEW)
+        xlnt_assert_equals(path.string(), xlnt::to_char_ptr(u8"🤔🥳😇/🍕🍟🍔"));
+#endif
+    }
+#endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
     void test_append_u8()
