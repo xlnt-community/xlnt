@@ -23,7 +23,7 @@
 // @author: see AUTHORS file
 #pragma once
 
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 #if XLNT_HAS_FEATURE(OS_WINDOWS)
 

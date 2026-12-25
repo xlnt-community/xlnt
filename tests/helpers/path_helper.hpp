@@ -6,7 +6,7 @@
 #include <xlnt/utils/exceptions.hpp>
 #include <xlnt/utils/path.hpp>
 #include <xlnt/utils/string_helpers.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)

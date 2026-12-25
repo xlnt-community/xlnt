@@ -5,7 +5,7 @@
 #include <string>
 
 #include <detail/external/include_windows.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 #include <helpers/path_helper.hpp>
 

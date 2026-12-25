@@ -131,7 +131,7 @@ void streaming_workbook_reader::open(const std::string &filename)
     open(*stream_);
 }
 
-#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
 void streaming_workbook_reader::open(const std::wstring &filename)
 {
     stream_.reset(new std::ifstream());

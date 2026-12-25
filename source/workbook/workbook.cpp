@@ -1220,7 +1220,7 @@ void workbook::save(std::ostream &stream, std::u8string_view password) const
 }
 #endif
 
-#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
 void workbook::save(const std::wstring &filename) const
 {
     std::ofstream file_stream;

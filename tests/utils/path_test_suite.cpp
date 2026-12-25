@@ -24,7 +24,7 @@
 
 #include <xlnt/utils/path.hpp>
 #include <xlnt/utils/string_helpers.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 #include <helpers/path_helper.hpp>
 #include <helpers/temporary_file.hpp>
 #include <helpers/test_suite.hpp>
@@ -35,7 +35,7 @@ public:
     path_test_suite()
     {
         register_test(test_exists);
-#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
         register_test(test_msvc_empty_path_wide);
 #endif
         register_test(test_append);
@@ -60,7 +60,7 @@ public:
         xlnt_assert(temp.get_path().exists());
     }
 
-#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
     void test_msvc_empty_path_wide()
     {
         xlnt::path empty_path;

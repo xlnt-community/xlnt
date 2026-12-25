@@ -32,7 +32,7 @@
 #include "error_helpers.hpp"
 
 #include <cstring>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 namespace xlnt {
 namespace detail {

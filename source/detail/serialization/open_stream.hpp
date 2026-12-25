@@ -27,7 +27,7 @@
 #include <fstream>
 #include <string>
 
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 #include <detail/xlnt_config_impl.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
@@ -71,7 +71,7 @@ XLNT_API_INTERNAL void open_stream(std::ifstream &stream, std::u8string_view pat
 XLNT_API_INTERNAL void open_stream(std::ofstream &stream, std::u8string_view path);
 #endif
 
-#if XLNT_HAS_FEATURE(OFFER_WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
 /// Opens a file stream at the specified path.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.

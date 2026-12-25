@@ -29,7 +29,7 @@
 #include <vector>
 
 #include <xlnt/xlnt_config.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
   #include <string_view>
@@ -128,7 +128,7 @@ public:
     /// </summary>
     const std::string &string() const;
 
-#if XLNT_HAS_FEATURE(OS_WINDOWS) // test in your code with: #if XLNT_OS_WINDOWS
+#if XLNT_HAS_FEATURE(OS_WINDOWS)
     /// <summary>
     /// Create a wstring representing this path separated by the provided
     /// separator or the system-default separator if not provided.

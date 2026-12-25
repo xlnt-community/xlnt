@@ -32,7 +32,7 @@
 #include <detail/constants.hpp>
 #include <detail/external/include_libstudxml.hpp>
 #include <detail/serialization/serialisation_helpers.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 #include <xlnt/utils/value_with_default.h>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
