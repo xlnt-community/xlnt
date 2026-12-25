@@ -67,7 +67,7 @@ public:
     /// <summary>
     /// Counstruct a path from a wstring representing the path.
     /// </summary>
-    explicit path(const std::string &path_string);
+    explicit path(const std::wstring &path_string);
 #endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
