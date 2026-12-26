@@ -605,6 +605,7 @@ workflows:
       - build-mingw-native:
           name: tests-mingw-gcc-latest
           mingw-version: "16.2.0"
+          mingw-bin: "C:/ProgramData/mingw64/mingw64/bin"
           cxx-ver: "26"
           matrix:
             alias: tests-mingw-gcc-latest-all
