@@ -87,18 +87,8 @@
 /// <summary>
 /// XLNT_HAS_FEATURE(feature) returns whether the `feature` is supported by the current build configuration.
 /// </summary>
-/// Currently, the following features can be tested (see xlnt/internal/features.hpp):
-///  - TO_CHARS: returns whether compliant std::from_chars and std::to_chars implementations are available
-///  - FILESYSTEM: returns whether a compliant std::filesystem implementations is available
-///  - STRING_VIEW: returns whether compliant std::string_view, std::wstring_view, std::u16string_view and
-///                 std::u32string_view implementations are available (note: std::u8string_view is part
-///                 of C++20 - see U8_STRING_VIEW below)
-///  - U8_CHAR: returns whether char8_t is supported by the compiler
-///  - LIB_U8_CHAR: returns whether char8_t is supported by the C++ Standard Library.
+/// Currently, the following features are used in public code and
+/// can be considered stable (for internal features, see xlnt/internal/features.hpp):
 ///  - U8_STRING_VIEW: returns whether a compliant std::u8string_view implementation is available
-///  - OS_WINDOWS: returns whether the OS is Windows
-///  - NATIVE_WINDOWS: returns whether the environment is native Windows (no Cygwin or MSYS)
-///  - WIDE_CHARS: returns whether the C++ Standard Library was built with wide-character support (std::wstring, wide streams)
 ///  - WIDE_PATHS: returns whether wide strings (wchar_t / std::wstring) are available for use with filesystem paths
-///  - WIDE_STREAM_OPEN: returns whether wide strings (wchar_t / std::wstring) are available for use with std::fstream::open
-///  - WIDE_STREAM_USABLE: returns whether XLNT offers wide paths for streams (std::fstream::open).
+///  - WIDE_STREAM_OPEN_USABLE: returns whether XLNT offers wide paths for streams (std::fstream::open).

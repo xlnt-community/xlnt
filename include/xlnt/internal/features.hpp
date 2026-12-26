@@ -86,6 +86,22 @@
 // Developer note: XLNT_DETAIL_FEATURE_##feature should be set to
 //    1: if feature is supported
 //    -1: if the feature is not supported
+/// <summary>
+/// XLNT_HAS_FEATURE(feature) returns whether the `feature` is supported by the current build configuration.
+/// </summary>
+/// Currently, a few features can be tested and are public (see utils/environment.hpp).
+/// Currently, the following features can be tested, but are internal:
+///  - TO_CHARS: returns whether compliant std::from_chars and std::to_chars implementations are available
+///  - FILESYSTEM: returns whether a compliant std::filesystem implementations is available
+///  - STRING_VIEW: returns whether compliant std::string_view, std::wstring_view, std::u16string_view and
+///                 std::u32string_view implementations are available (note: std::u8string_view is part
+///                 of C++20 - see U8_STRING_VIEW below)
+///  - U8_CHAR: returns whether char8_t is supported by the compiler
+///  - LIB_U8_CHAR: returns whether char8_t is supported by the C++ Standard Library.
+///  - OS_WINDOWS: returns whether the OS is Windows
+///  - NATIVE_WINDOWS: returns whether the environment is native Windows (no Cygwin or MSYS)
+///  - WIDE_CHARS: returns whether the C++ Standard Library was built with wide-character support (std::wstring, wide streams)
+///  - WIDE_STREAM_OPEN: returns whether wide strings (wchar_t / std::wstring) are available for use with std::fstream::open
 #define XLNT_HAS_FEATURE(feature) (1/XLNT_DETAIL_FEATURE_##feature == 1)
 
 // Note: the first check ensures that a compiler partially implementing C++17 but implementing std::to_chars
