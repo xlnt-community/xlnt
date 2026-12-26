@@ -130,7 +130,7 @@ public:
         #define DOES_NOT_EXIST "DOES NOT EXIST.xlsx"
         xlnt_assert_throws(wb.load(DOES_NOT_EXIST), xlnt::invalid_file);
         xlnt_assert_throws(wb.load(XLNT_DETAIL_U8STRING_LITERAL(DOES_NOT_EXIST)), xlnt::invalid_file);
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
         xlnt_assert_throws(wb.load(XLNT_DETAIL_LSTRING_LITERAL(DOES_NOT_EXIST)), xlnt::invalid_file);
 #endif
     }
@@ -388,7 +388,7 @@ public:
 
     void test_read_unicode_filename()
     {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
         xlnt::workbook wb;
         // L"/9_unicode_Λ_😇.xlsx" doesn't use wchar_t(0x039B) for the capital lambda...
         // L"/9_unicode_\u039B_\U0001F607.xlsx" gives the correct output
@@ -411,7 +411,7 @@ public:
         // "/temp_unicode_\u039B_\U0001F607.xlsx" gives the correct output
 #define TEMP_PATH "temp_unicode_\u039B_\U0001F607.xlsx"
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
         xlnt::workbook wb;
         const auto path = XLNT_DETAIL_LSTRING_LITERAL(TEMP_PATH);
         xlnt_assert_throws_nothing(wb.save(path));

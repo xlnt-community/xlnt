@@ -209,6 +209,7 @@
 #if defined(_LIBCPP_VERSION)
     // libc++ (llvm-mingw, clang -stdlib=libc++, clang-cl -stdlib=libc++).
     // libc++ 20+: 1 on Windows, 0 elsewhere.
+    // Note: these are the same checks as libc++ for std::fstream::open.
     #if _LIBCPP_VERSION >= 200000
         #if _LIBCPP_HAS_OPEN_WITH_WCHAR
             #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN 1
@@ -225,6 +226,7 @@
     // clang / icx configured with -stdlib=libstdc++ (e.g. MinGW clang, Linux icx)).
     // Present only when built with _wfopen detection AND wchar_t enabled.
     // GCC <= 8 does not define _GLIBCXX_HAVE__WFOPEN at all.
+    // Note: these are the same checks as libstdc++ for std::fstream::open.
     #if defined(_GLIBCXX_HAVE__WFOPEN) && _GLIBCXX_HAVE__WFOPEN && defined(_GLIBCXX_USE_WCHAR_T) && _GLIBCXX_USE_WCHAR_T
         #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN 1
     #else
@@ -238,4 +240,18 @@
     #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN 1
 #else
     #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN -1   // unknown STL: safe default
+#endif
+
+/// <summary>
+/// While XLNT_HAS_FEATURE(WIDE_STREAM_OPEN) can be 1, all implementations offer it as const wchar_t*, with only MSVC
+/// also offering an overload with std::wstring (see above). This means that it doesn't need support for std::wstring,
+/// and thus does not need support for wchar_t in the C++ Standard Library.
+/// However, our implementation uses std::wstring for the related code, so we need to check for XLNT_HAS_FEATURE(WIDE_CHARS) too.
+/// This can happen when libc++ is used on Windows, and _LIBCPP_HAS_OPEN_WITH_WCHAR is defined or set to 1, but
+/// either _LIBCPP_HAS_NO_WIDE_CHARACTERS is defined, or _LIBCPP_HAS_WIDE_CHARACTERS is 0.
+/// </summary>
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN) && XLNT_HAS_FEATURE(WIDE_CHARS)
+    #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN_USABLE 1
+#else
+    #define XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN_USABLE -1
 #endif

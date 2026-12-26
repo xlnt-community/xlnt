@@ -90,7 +90,7 @@ XLNT_API_INTERNAL void open_stream(std::ifstream &stream, std::u8string_view pat
 XLNT_API_INTERNAL void open_stream(std::ofstream &stream, std::u8string_view path);
 #endif
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
 /// Opens a file stream at the specified path.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.

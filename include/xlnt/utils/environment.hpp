@@ -101,3 +101,4 @@
 ///  - WIDE_CHARS: returns whether the C++ Standard Library was built with wide-character support (std::wstring, wide streams)
 ///  - WIDE_PATHS: returns whether wide strings (wchar_t / std::wstring) are available for use with filesystem paths
 ///  - WIDE_STREAM_OPEN: returns whether wide strings (wchar_t / std::wstring) are available for use with std::fstream::open
+///  - WIDE_STREAM_USABLE: returns whether XLNT offers wide paths for streams (std::fstream::open).

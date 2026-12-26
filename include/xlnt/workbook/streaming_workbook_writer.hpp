@@ -89,7 +89,7 @@ public:
     /// </summary>
     void open(const std::string &filename);
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.

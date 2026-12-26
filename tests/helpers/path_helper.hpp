@@ -31,8 +31,8 @@ class path_helper
 public:
     static void open_stream(std::ifstream &stream, const xlnt::path &path)
     {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
-        stream.open(path.wstring().c_str(), std::ios::binary); // overload with std::wstring only exists on MSVC
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+        stream.open(path.wstring().c_str(), std::ios::binary); // c_str() is used because the overload with std::wstring only exists on MSVC
 #else
         stream.open(path.string(), std::ios::binary);
 #endif
@@ -40,8 +40,8 @@ public:
 
     static void open_stream(std::ofstream &stream, const xlnt::path &path)
     {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
-        stream.open(path.wstring().c_str(), std::ios::binary); // overload with std::wstring only exists on MSVC
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+        stream.open(path.wstring().c_str(), std::ios::binary); // c_str() is used because the overload with std::wstring only exists on MSVC
 #else
         stream.open(path.string(), std::ios::binary);
 #endif

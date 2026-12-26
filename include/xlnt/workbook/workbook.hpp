@@ -591,7 +591,7 @@ public:
     void save(std::u8string_view filename, std::u8string_view password) const;
 #endif
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.
@@ -712,7 +712,7 @@ public:
 #endif
 
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.

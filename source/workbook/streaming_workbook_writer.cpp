@@ -80,7 +80,7 @@ void streaming_workbook_writer::open(const std::string &filename)
     open(*stream_);
 }
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN)
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
 void streaming_workbook_writer::open(const std::wstring &filename)
 {
     stream_.reset(new std::ofstream());
