@@ -287,7 +287,8 @@ std::wstring path::wstring() const
     if (allocated_size > 0)
     {
         std::wstring path_converted(allocated_size, L'\0');
-        const int actual_size = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path_str.c_str(), static_cast<int>(path_str.length()), &path_converted.at(0), allocated_size);
+        XLNT_MAYBE_UNUSED const int actual_size =
+            MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path_str.c_str(), static_cast<int>(path_str.length()), &path_converted.at(0), allocated_size);
         assert(allocated_size == actual_size); // unless a serious error happened, this MUST always be true!
         return path_converted;
     }
@@ -453,7 +454,8 @@ path path::append(const std::wstring &to_append) const
     if (allocated_size > 0)
     {
         std::string path_converted(allocated_size, '\0');
-        const int actual_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), &path_converted.at(0), allocated_size, nullptr, nullptr);
+        XLNT_MAYBE_UNUSED const int actual_size =
+            WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), &path_converted.at(0), allocated_size, nullptr, nullptr);
         assert(allocated_size == actual_size); // unless a serious error happened, this MUST always be true!
         return append(path_converted);
     }
