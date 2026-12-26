@@ -46,7 +46,7 @@
 
 namespace {
 
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(NATIVE_WINDOWS)
 
 char system_separator()
 {
@@ -183,7 +183,7 @@ path::path(const std::string &path_string, char sep)
     }
 }
 
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
 path::path(const std::wstring &path_string)
 {
     std::wstring path_modified;
@@ -278,7 +278,7 @@ const std::string &path::string() const
     return internal_;
 }
 
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
 std::wstring path::wstring() const
 {
     const std::string &path_str = string();
@@ -445,7 +445,7 @@ path path::append(const std::string &to_append) const
     return copy;
 }
 
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
 path path::append(const std::wstring &to_append) const
 {
     const int allocated_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), nullptr, 0, nullptr, nullptr);

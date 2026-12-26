@@ -25,7 +25,8 @@
 
 #include <xlnt/utils/environment.hpp>
 
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+// Note: we could test for OS_WINDOWS instead, but NATIVE_WINDOWS is probably enough for now.
+#if XLNT_HAS_FEATURE(NATIVE_WINDOWS)
 
 #pragma push_macro("NOMINMAX")
 #pragma push_macro("UNICODE")
@@ -55,4 +56,4 @@
 #pragma pop_macro("UNICODE")
 #pragma pop_macro("NOMINMAX")
 
-#endif // XLNT_HAS_FEATURE(OS_WINDOWS)
+#endif // XLNT_HAS_FEATURE(NATIVE_WINDOWS)

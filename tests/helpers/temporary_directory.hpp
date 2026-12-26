@@ -14,7 +14,7 @@ class temporary_directory
 public:
     static std::string create()
     {
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(NATIVE_WINDOWS)
 	std::array<TCHAR, MAX_PATH> buffer;
 	DWORD result = GetTempPath(static_cast<DWORD>(buffer.size()), buffer.data());
 	if(result > MAX_PATH)

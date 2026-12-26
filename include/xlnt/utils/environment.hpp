@@ -97,5 +97,7 @@
 ///  - LIB_U8_CHAR: returns whether char8_t is supported by the C++ Standard Library.
 ///  - U8_STRING_VIEW: returns whether a compliant std::u8string_view implementation is available
 ///  - OS_WINDOWS: returns whether the OS is Windows
+///  - NATIVE_WINDOWS: returns whether the environment is native Windows (no Cygwin or MSYS)
+///  - WIDE_CHARS: returns whether the C++ Standard Library was built with wide-character support (std::wstring, wide streams)
 ///  - WIDE_PATHS: returns whether wide strings (wchar_t / std::wstring) are available for use with filesystem paths
 ///  - WIDE_STREAM_OPEN: returns whether wide strings (wchar_t / std::wstring) are available for use with std::fstream::open

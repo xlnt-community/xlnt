@@ -397,14 +397,12 @@ public:
         xlnt_assert_equals(wb.active_sheet().cell("A1").value<std::string>(), xlnt::to_char_ptr(u8"un\u00EFc\u00F4d\u0117!")); // u8"unïcôdė!"
 #endif
 
-#ifndef __MINGW32__
         xlnt::workbook wb2;
         // u8"/9_unicode_Λ_😇.xlsx" doesn't use 0xC3AA for the capital lambda...
         // u8"/9_unicode_\u039B_\U0001F607.xlsx" gives the correct output
         const auto path2 = XLNT_DETAIL_U8STRING_LITERAL(XLNT_TEST_DATA_DIR) u8"/9_unicode_\u039B_\U0001F607.xlsx"; // u8"/9_unicode_Λ_😇.xlsx"
         wb2.load(path2);
         xlnt_assert_equals(wb2.active_sheet().cell("A1").value<std::string>(), xlnt::to_char_ptr(u8"un\u00EFc\u00F4d\u0117!")); // u8"unïcôdė!"
-#endif
     }
 
     void test_write_unicode_filename()
@@ -420,12 +418,10 @@ public:
         xlnt_assert(xlnt::path(XLNT_DETAIL_U8STRING_LITERAL(TEMP_PATH)).exists());
 #endif
 
-#ifndef __MINGW32__
         xlnt::workbook wb2;
         const auto path2 = XLNT_DETAIL_U8STRING_LITERAL(TEMP_PATH);
         xlnt_assert_throws_nothing(wb2.save(path2));
         xlnt_assert(xlnt::path(path2).exists());
-#endif
     }
 
     void test_comments()

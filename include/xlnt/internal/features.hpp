@@ -137,6 +137,47 @@
 #endif
 
 /// <summary>
+/// Specifies whether the environment is native Windows (no Cygwin or MSYS).
+/// </summary>
+#if XLNT_HAS_FEATURE(OS_WINDOWS) && !defined(__CYGWIN__) && !defined(__MSYS__)
+    #define XLNT_DETAIL_FEATURE_NATIVE_WINDOWS 1
+#else
+    #define XLNT_DETAIL_FEATURE_NATIVE_WINDOWS -1
+#endif
+
+/// <summary>
+/// Specifies whether the C++ Standard Library provides wide-character support
+/// (std::wstring, the wchar_t char_traits specializations, wide streams).
+/// wchar_t itself is a C++ keyword and always exists; this is about the library.
+///   libstdc++: --disable-wchar_t can be used
+///   libc++:    LIBCXX_ENABLE_WIDE_CHARACTERS=OFF can be used.
+///   MSVC STL:  always available; nothing can be switched off.
+/// </summary>
+#if defined(_LIBCPP_VERSION)
+    // libc++: Clang (Linux), llvm-mingw, clang-cl -stdlib=libc++, Apple Clang
+    #if defined(_LIBCPP_HAS_NO_WIDE_CHARACTERS)
+        #define XLNT_DETAIL_FEATURE_WIDE_CHARS -1
+    #elif defined(_LIBCPP_HAS_WIDE_CHARACTERS) && !_LIBCPP_HAS_WIDE_CHARACTERS // libc++ 20 and newer
+        #define XLNT_DETAIL_FEATURE_WIDE_CHARS -1
+    #else
+        #define XLNT_DETAIL_FEATURE_WIDE_CHARS 1 // libc++ 14 to 19: macro only defined when disabled
+    #endif
+#elif defined(__GLIBCXX__)
+    // libstdc++: GCC, MinGW-w64 GCC, clang -stdlib=libstdc++, Linux icx, embedded GCC (avr etc.)
+    #if defined(_GLIBCXX_USE_WCHAR_T) && _GLIBCXX_USE_WCHAR_T
+        #define XLNT_DETAIL_FEATURE_WIDE_CHARS 1
+    #else
+        #define XLNT_DETAIL_FEATURE_WIDE_CHARS -1 // built with --disable-wchar_t
+    #endif
+#elif defined(_MSVC_STL_VERSION) /* VS2017 15.5 and newer; eventually useful if the MSVC STL is used with another compiler */ \
+        || defined(_MSC_VER) /* Pre-_MSVC_STL_VERSION Microsoft STL (until including VS2017 15.4) */
+    // Microsoft STL: MSVC, clang-cl, Intel icx/icx-cl/icl
+    #define XLNT_DETAIL_FEATURE_WIDE_CHARS 1
+#else
+    #define XLNT_DETAIL_FEATURE_WIDE_CHARS 1 // unknown STL: probably cannot be disabled
+#endif
+
+/// <summary>
 /// Checks whether wide strings can be used for path handling (e.g. _wfopen and similar functions). This is necessary on Windows,
 /// where narrow strings almost never use UTF-8 and thus cannot be used for paths containing Unicode characters,
 /// so using wide strings (with UTF-16 on Windows) is necessary for proper Unicode support.
@@ -152,7 +193,7 @@
 ///
 /// Alternatively, XLNT_DETAIL_FEATURE_WIDE_PATHS can be used to check that Unicode paths are available on Windows.
 /// </summary>
-#if XLNT_HAS_FEATURE(OS_WINDOWS) && !defined(__CYGWIN__) && !defined(__MSYS__)
+#if XLNT_HAS_FEATURE(OS_WINDOWS) && XLNT_HAS_FEATURE(WIDE_CHARS) && !defined(__CYGWIN__) && !defined(__MSYS__)
     #define XLNT_DETAIL_FEATURE_WIDE_PATHS 1
 #else
     #define XLNT_DETAIL_FEATURE_WIDE_PATHS -1

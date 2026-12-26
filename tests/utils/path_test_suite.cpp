@@ -35,13 +35,13 @@ public:
     path_test_suite()
     {
         register_test(test_exists);
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
         register_test(test_empty_path_wide);
 #endif
         register_test(test_append);
         register_test(test_parent);
         register_test(test_relative_to);
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
         register_test(test_append_wide);
 #endif
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
@@ -67,7 +67,7 @@ public:
         xlnt_assert(temp.get_path().exists());
     }
 
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
     void test_empty_path_wide()
     {
         xlnt::path empty_path;
@@ -101,7 +101,7 @@ public:
         xlnt_assert_equals(xlnt::path("/").parent().string(), "/");
         xlnt_assert_equals(xlnt::path("/xl").parent().string(), "/");
         xlnt_assert_equals(xlnt::path("/xl/drawings").parent().string(), "/xl");
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(NATIVE_WINDOWS)
         xlnt_assert_equals(xlnt::path("C:\\").parent().string(), "C:\\");
         xlnt_assert_equals(xlnt::path("C:\\xl").parent().string(), "C:\\");
         xlnt_assert_equals(xlnt::path("C:\\xl\\drawings").parent().string(), "C:\\xl");
@@ -133,7 +133,7 @@ public:
 
         // A relative path cannot be computed across different roots.
         xlnt_assert_equals(image.relative_to(xlnt::path("relative/base")).string(), image.string());
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(NATIVE_WINDOWS)
         const auto windows_base = xlnt::path("C:\\xl\\drawings");
         const auto windows_target = xlnt::path("C:\\xl\\media\\image1.bmp");
         const auto windows_relative = windows_target.relative_to(windows_base);
@@ -145,7 +145,7 @@ public:
 #endif
     }
 
-#if XLNT_HAS_FEATURE(OS_WINDOWS)
+#if XLNT_HAS_FEATURE(WIDE_PATHS)
     void test_append_wide()
     {
         xlnt::path path(L"🤔🥳😇");
