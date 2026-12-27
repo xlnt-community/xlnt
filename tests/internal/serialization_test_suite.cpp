@@ -22,6 +22,8 @@
 // @license: http://www.opensource.org/licenses/mit-license.php
 // @author: see AUTHORS file
 
+#include <unordered_map>
+
 #include <xlnt/xlnt.hpp>
 #include <internal/locale_helpers.hpp>
 #include <helpers/path_helper.hpp>
@@ -62,6 +64,7 @@ public:
         register_test(test_read_rooted_image_relationship);
         register_test(test_read_hyperlink);
         register_test(test_read_formulae);
+        register_test(test_read_shared_formulae);
         register_test(test_read_headers_and_footers);
         register_test(test_read_custom_properties);
         register_test(test_read_custom_heights_widths);
@@ -558,6 +561,48 @@ public:
         xlnt_assert_equals(ws1.cell("F1").formula(), "1+1"); // basic math
         xlnt_assert_equals(ws1.cell("G1").formula(), "PI()"); // constant
         xlnt_assert_equals(ws1.cell("I2").formula(), "COS(C2)+IMAGINARY(SIN(B2))"); // fancy math
+    }
+
+    void test_read_shared_formulae()
+    {
+        const auto path = path_helper::test_file("21_shared_formulae.xlsx");
+        const std::unordered_map<std::string, std::string> expected = {
+            {"B2", "$A2*B$1"}, {"C2", "$A2*C$1"}, {"D2", "A2+1"}, {"E2", "SUM(A$1:A2)+Sheet1!$A$1*0"},
+            {"B3", "$A3*B$1"}, {"C3", "$A3*C$1"}, {"D3", "A3+1"}, {"E3", "SUM(A$1:A3)+Sheet1!$A$1*0"},
+            {"B4", "$A4*B$1"}, {"C4", "$A4*C$1"}, {"D4", "A4+1"}, {"E4", "SUM(A$1:A4)+Sheet1!$A$1*0"}};
+
+        xlnt::workbook wb;
+        wb.load(path);
+
+        // save and load again to check that the file is written with the same formulae
+        std::vector<std::uint8_t> data;
+        wb.save(data);
+        xlnt::workbook wb_saved;
+        wb_saved.load(data);
+
+        for (const auto &formula : expected)
+        {
+            xlnt_assert_equals(wb.active_sheet().cell(formula.first).formula(), formula.second);
+            xlnt_assert_equals(wb_saved.active_sheet().cell(formula.first).formula(), formula.second);
+        }
+
+        xlnt::streaming_workbook_reader reader;
+        reader.open(path);
+        reader.begin_worksheet("Sheet1");
+        std::size_t formula_count = 0;
+
+        while (reader.has_cell())
+        {
+            const auto cell = reader.read_cell();
+
+            if (cell.has_formula())
+            {
+                xlnt_assert_equals(cell.formula(), expected.at(cell.reference().to_string()));
+                ++formula_count;
+            }
+        }
+
+        xlnt_assert_equals(formula_count, expected.size());
     }
 
     void test_read_headers_and_footers()

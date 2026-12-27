@@ -35,6 +35,7 @@
 #include <detail/external/include_libstudxml.hpp>
 #include <detail/serialization/zstream.hpp>
 #include <detail/serialization/serialisation_helpers.hpp>
+#include <detail/serialization/shared_formula.hpp>
 #include <xlnt/internal/features.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
@@ -441,7 +442,7 @@ private:
 
     std::unique_ptr<detail::cell_impl> streaming_cell_;
 
-    std::unordered_map<int, std::string> shared_formulae_;
+    shared_formula_map shared_formulae_;
     std::unordered_map<std::string, std::string> array_formulae_;
 
     detail::worksheet_impl *current_worksheet_ = nullptr;
