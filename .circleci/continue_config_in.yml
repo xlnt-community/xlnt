@@ -382,7 +382,7 @@ jobs:
       - when:
           condition: { equal: ["ON", << parameters.tests >>] }
           steps:
-            - run: PATH="$PWD:$PATH" ./tests/xlnt.test.exe
+            - run: PATH="$PWD/source:$PATH" ./tests/xlnt.test.exe
       - when:
           condition:
             equal: ["ON", << parameters.samples >>]
