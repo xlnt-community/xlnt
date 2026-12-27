@@ -420,10 +420,12 @@ public:
         xlnt_assert(xlnt::path(XLNT_DETAIL_U8STRING_LITERAL(TEMP_PATH)).exists());
 #endif
 
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE) || !XLNT_HAS_FEATURE(NATIVE_WINDOWS)
         xlnt::workbook wb2;
         const auto path2 = XLNT_DETAIL_U8STRING_LITERAL(TEMP_PATH);
         xlnt_assert_throws_nothing(wb2.save(path2));
         xlnt_assert(xlnt::path(path2).exists());
+#endif
     }
 
     void test_comments()
@@ -747,9 +749,11 @@ public:
 
     void test_round_trip_rw_unicode()
     {
+#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE) || !XLNT_HAS_FEATURE(NATIVE_WINDOWS)
         // u8"/9_unicode_Λ_😇.xlsx" doesn't use 0xC3AA for the capital lambda...
         // u8"/9_unicode_\u039B_\U0001F607.xlsx" gives the correct output
         xlnt_assert(round_trip_matches_rw(path_helper::test_file(u8"9_unicode_\u039B_\U0001F607.xlsx")));
+#endif
     }
 
     void test_round_trip_rw_comments_hyperlinks_formulae()

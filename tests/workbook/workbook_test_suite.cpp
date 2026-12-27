@@ -867,12 +867,8 @@ public:
         // The reinterpret_cast is ugly as hell, but I'm not sure if duplicating
         // the path_helper and xlnt::path functionality is worth it...
         std::u8string file_as_string = reinterpret_cast<const char8_t *>(file.string().c_str());
-        // The password can be either std::string or (on C++20 or newer) std::u8string,
-        // but XLNT doesn't have an overload taking a u8 password when using a wstring path.
-        const char* password_as_char = xlnt::to_char_ptr(password);
 #else
         std::string file_as_string = file.string();
-        const char* password_as_char = password;
 #endif
         xlnt::workbook wb_path(file, password);
         // ctor from ifstream
@@ -887,7 +883,7 @@ public:
 #if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
         // load with wstring
         xlnt::workbook wb_load2;
-        wb_load2.load(file.wstring(), password_as_char);
+        wb_load2.load(file.wstring(), xlnt::to_char_ptr(password));
         xlnt_assert(wb_path.compare(wb_load2, false));
 #endif
         // load with path
@@ -929,12 +925,8 @@ public:
         // The reinterpret_cast is ugly as hell, but I'm not sure if duplicating
         // the path_helper and xlnt::path functionality is worth it...
         std::u8string file_as_string = reinterpret_cast<const char8_t *>(file.string().c_str());
-        // The password can be either std::string or (on C++20 or newer) std::u8string,
-        // but XLNT doesn't have an overload taking a u8 password when using a wstring path.
-        const char* invalid_password_as_char = xlnt::to_char_ptr(invalid_password);
 #else
         std::string file_as_string = file.string();
-        const char* invalid_password_as_char = invalid_password;
 #endif
         xlnt_assert_throws(xlnt::workbook(file, invalid_password), xlnt::invalid_password);
         xlnt_assert_throws(xlnt::workbook{file}, xlnt::invalid_password); // also invalid with no password
@@ -950,7 +942,7 @@ public:
 #if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
         // load with wstring
         xlnt::workbook wb_load2;
-        xlnt_assert_throws(wb_load2.load(file.wstring(), invalid_password_as_char), xlnt::invalid_password);
+        xlnt_assert_throws(wb_load2.load(file.wstring(), xlnt::to_char_ptr(invalid_password)), xlnt::invalid_password);
         xlnt_assert_throws(wb_load2.load(file.wstring()), xlnt::invalid_password); // also invalid with no password
 #endif
         // load with path
@@ -986,12 +978,8 @@ public:
         // The reinterpret_cast is ugly as hell, but I'm not sure if duplicating
         // the path_helper and xlnt::path functionality is worth it...
         std::u8string file_as_string = reinterpret_cast<const char8_t *>(file.string().c_str());
-        // The password can be either std::string or (on C++20 or newer) std::u8string,
-        // but XLNT doesn't have an overload taking a u8 password when using a wstring path.
-        const char* invalid_password_as_char = xlnt::to_char_ptr(invalid_password);
 #else
         std::string file_as_string = file.string();
-        const char* invalid_password_as_char = invalid_password;
 #endif
         xlnt_assert_throws(xlnt::workbook{file}, xlnt::invalid_file);
         // ctor from ifstream
@@ -1006,7 +994,7 @@ public:
         // load with wstring
         xlnt::workbook wb_load2;
         xlnt_assert_throws(wb_load2.load(file.wstring()), xlnt::invalid_file);
-        xlnt_assert_throws(wb_load2.load(file.wstring(), invalid_password_as_char), xlnt::invalid_file);
+        xlnt_assert_throws(wb_load2.load(file.wstring(), xlnt::to_char_ptr(invalid_password)), xlnt::invalid_file);
 #endif
         // load with path
         xlnt::workbook wb_load3;
