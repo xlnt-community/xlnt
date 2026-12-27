@@ -23,7 +23,7 @@
 
 #pragma once
 
-#include <cstddef> // *must* be defined before XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN for the checks to work correctly in a compiler-agnostic manner
+#include <cstddef> // *must* be defined before XLNT_DETAIL_FEATURE_WIDE_CHARS and XLNT_DETAIL_FEATURE_WIDE_STREAM_OPEN for the checks to work correctly in a compiler-agnostic manner
 
 // Header detection helper. Available beginning with C++17.
 #ifdef __has_include
