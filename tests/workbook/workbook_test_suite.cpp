@@ -931,7 +931,7 @@ public:
         std::u8string file_as_string = reinterpret_cast<const char8_t *>(file.string().c_str());
         // The password can be either std::string or (on C++20 or newer) std::u8string,
         // but XLNT doesn't have an overload taking a u8 password when using a wstring path.
-        const char* password_as_char = xlnt::to_char_ptr(invalid_password);
+        const char* invalid_password_as_char = xlnt::to_char_ptr(invalid_password);
 #else
         std::string file_as_string = file.string();
         const char* invalid_password_as_char = invalid_password;
