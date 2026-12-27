@@ -356,7 +356,7 @@ jobs:
         default: "ON"
         type: string
       cxx-ver:
-        default: "17"
+        default: "14"
         type: string
       mingw-version:
         default: "16.2.0"
