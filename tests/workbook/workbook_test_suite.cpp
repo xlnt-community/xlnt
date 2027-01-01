@@ -734,7 +734,8 @@ public:
         xlnt::relationship rel_thumbnail = m.relationship(xlnt::path("/"), xlnt::relationship_type::thumbnail);
         xlnt_assert(m.has_relationship(xlnt::path("/"), rel_thumbnail.id()));
         xlnt_assert_throws(m.relationship(xlnt::path("/"), "test123"), xlnt::key_not_found);
-        xlnt_assert_throws(m.unregister_relationship(xlnt::uri("/"), "?"), xlnt::invalid_parameter);
+        xlnt_assert(m.unregister_relationship(xlnt::uri("/"), "?").empty());
+        xlnt_assert(m.has_relationship(xlnt::path("/"), rel_thumbnail.id()));
     }
 
     void test_workbook_part_relationship_target()
@@ -1167,7 +1168,8 @@ public:
 
         // unknown IDs do not change anything
         xlnt_assert(m.unregister_relationship(source, "rId4").empty());
-        xlnt_assert_throws(m.unregister_relationship(source, "R8ed5f7fd73964d11"), xlnt::invalid_parameter);
+        xlnt_assert(m.unregister_relationship(source, "R8ed5f7fd73964d11").empty());
+        xlnt_assert(m.unregister_relationship(xlnt::uri("xl/unknown.xml"), "rId1").empty());
         xlnt_assert_equals(m.relationships(part).size(), 3);
     }
 

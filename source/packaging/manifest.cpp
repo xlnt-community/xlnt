@@ -280,19 +280,16 @@ std::string manifest::register_relationship(const class relationship &rel)
 
 std::unordered_map<std::string, std::string> manifest::unregister_relationship(const uri &source, const std::string &rel_id)
 {
-    // This shouldn't happen, but just in case...
-    if (!has_relationship(source.path(), rel_id) && (rel_id.substr(0, 3) != "rId" || rel_id.size() < 4))
-    {
-        throw xlnt::invalid_parameter("invalid relationship id \"" + rel_id + "\"");
-    }
-
     std::unordered_map<std::string, std::string> id_map;
-    auto &part_rels = relationships_.at(source.path());
+    const auto source_rels = relationships_.find(source.path());
 
-    if (part_rels.erase(rel_id) == 0)
+    if (source_rels == relationships_.end() || source_rels->second.erase(rel_id) == 0)
     {
+        // There is no such relationship, so there is nothing to delete.
         return id_map;
     }
+
+    auto &part_rels = source_rels->second;
 
     size_t rel_index = 0;
     detail::parse(rel_id.substr(std::min<std::size_t>(rel_id.size(), 3)), rel_index);
