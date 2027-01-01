@@ -29,6 +29,10 @@
 #include <string>
 #include <vector>
 
+#if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
+  #include <string_view>
+#endif
+
 #include <xlnt/xlnt_config.hpp>
 #include <xlnt/utils/environment.hpp>
 
