@@ -22,6 +22,7 @@
 // @license: http://www.opensource.org/licenses/mit-license.php
 // @author: see AUTHORS file
 
+#include <algorithm>
 #include <cmath>
 #include <numeric> // for std::accumulate
 #include <string>
@@ -331,7 +332,8 @@ void xlsx_producer::write_property(const std::string &name, const variant &value
         }
 
         const auto is_mixed = types.size() > 1;
-        const auto vector_type = !is_mixed ? to_string(*types.begin()) : "variant";
+        // The type of the elements is unknown if there are none, e.g. in the case of empty titles of parts.
+        const auto vector_type = types.empty() ? "lpstr" : (!is_mixed ? to_string(*types.begin()) : "variant");
 
         write_attribute("size", vector.size());
         write_attribute("baseType", vector_type);
@@ -3535,16 +3537,16 @@ void xlsx_producer::write_relationships(const std::vector<xlnt::relationship> &r
     write_start_element(xmlns, "Relationships");
     write_namespace(xmlns, "");
 
-    for (std::size_t i = 1; i <= relationships.size(); ++i)
-    {
-        auto rel_iter = std::find_if(relationships.begin(), relationships.end(),
-            [&i](const relationship &r) { return r.id() == "rId" + std::to_string(i); });
-        if (rel_iter == relationships.end())
-        {
-            throw xlnt::key_not_found("rId" + std::to_string(i));
-        }
-        const auto &relationship = *rel_iter;
+    // The IDs of a loaded file are arbitrary: they might not start at rId1, might have gaps or not even begin with "rId".
+    auto sorted_relationships = relationships;
+    std::sort(sorted_relationships.begin(), sorted_relationships.end(),
+        [](const relationship &lhs, const relationship &rhs) {
+            // rId2 comes before rId10
+            return lhs.id().size() != rhs.id().size() ? lhs.id().size() < rhs.id().size() : lhs.id() < rhs.id();
+        });
 
+    for (const auto &relationship : sorted_relationships)
+    {
         write_start_element(xmlns, "Relationship");
 
         write_attribute("Id", relationship.id());
