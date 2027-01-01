@@ -2143,10 +2143,10 @@ void workbook::reorder_relationships()
     const auto wb_rel_target = manifest().relationship(path("/"), relationship_type::office_document).target();
     auto rel_copy = manifest().relationships(wb_rel_target.path());
     std::sort(rel_copy.begin(), rel_copy.end(), rel_id_sorter{});
-    // clear existing relations
-    for (const auto &rel : rel_copy)
+    // clear existing relations, starting with the last one so that the remaining IDs are not shifted
+    for (auto rel_it = rel_copy.rbegin(); rel_it != rel_copy.rend(); ++rel_it)
     {
-        manifest().unregister_relationship(wb_rel_target, rel.id());
+        manifest().unregister_relationship(wb_rel_target, rel_it->id());
     }
     // create new relations
     std::size_t index = 0;
