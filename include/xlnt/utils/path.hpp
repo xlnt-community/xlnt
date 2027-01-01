@@ -55,11 +55,19 @@ public:
 
     /// <summary>
     /// Counstruct a path from a string representing the path.
+    /// On Windows, the string is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     explicit path(const std::string &path_string);
 
     /// <summary>
     /// Construct a path from a string with an explicit directory seprator.
+    /// On Windows, the string is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     path(const std::string &path_string, char sep);
 
@@ -73,11 +81,19 @@ public:
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
     /// <summary>
     /// Counstruct a path from a string representing the path.
+    /// On Windows, the string is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     explicit path(std::u8string_view path_string);
 
     /// <summary>
     /// Construct a path from a string with an explicit directory seprator.
+    /// On Windows, the string is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     path(std::u8string_view path_string, char sep);
 #endif

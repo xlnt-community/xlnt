@@ -130,7 +130,7 @@ public:
         #define DOES_NOT_EXIST "DOES NOT EXIST.xlsx"
         xlnt_assert_throws(wb.load(DOES_NOT_EXIST), xlnt::invalid_file);
         xlnt_assert_throws(wb.load(XLNT_DETAIL_U8STRING_LITERAL(DOES_NOT_EXIST)), xlnt::invalid_file);
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
         xlnt_assert_throws(wb.load(XLNT_DETAIL_LSTRING_LITERAL(DOES_NOT_EXIST)), xlnt::invalid_file);
 #endif
     }
@@ -388,7 +388,7 @@ public:
 
     void test_read_unicode_filename()
     {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
         xlnt::workbook wb;
         // L"/9_unicode_Λ_😇.xlsx" doesn't use wchar_t(0x039B) for the capital lambda...
         // L"/9_unicode_\u039B_\U0001F607.xlsx" gives the correct output
@@ -397,7 +397,7 @@ public:
         xlnt_assert_equals(wb.active_sheet().cell("A1").value<std::string>(), xlnt::to_char_ptr(u8"un\u00EFc\u00F4d\u0117!")); // u8"unïcôdė!"
 #endif
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE) || !XLNT_HAS_FEATURE(NATIVE_WINDOWS)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN) || !XLNT_HAS_FEATURE(NATIVE_WINDOWS)
         xlnt::workbook wb2;
         // u8"/9_unicode_Λ_😇.xlsx" doesn't use 0xC3AA for the capital lambda...
         // u8"/9_unicode_\u039B_\U0001F607.xlsx" gives the correct output
@@ -413,14 +413,14 @@ public:
         // "/temp_unicode_\u039B_\U0001F607.xlsx" gives the correct output
 #define TEMP_PATH "temp_unicode_\u039B_\U0001F607.xlsx"
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
         xlnt::workbook wb;
         const auto path = XLNT_DETAIL_LSTRING_LITERAL(TEMP_PATH);
         xlnt_assert_throws_nothing(wb.save(path));
         xlnt_assert(xlnt::path(XLNT_DETAIL_U8STRING_LITERAL(TEMP_PATH)).exists());
 #endif
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE) || !XLNT_HAS_FEATURE(NATIVE_WINDOWS)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN) || !XLNT_HAS_FEATURE(NATIVE_WINDOWS)
         xlnt::workbook wb2;
         const auto path2 = XLNT_DETAIL_U8STRING_LITERAL(TEMP_PATH);
         xlnt_assert_throws_nothing(wb2.save(path2));
@@ -749,7 +749,7 @@ public:
 
     void test_round_trip_rw_unicode()
     {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE) || !XLNT_HAS_FEATURE(NATIVE_WINDOWS)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN) || !XLNT_HAS_FEATURE(NATIVE_WINDOWS)
         // u8"/9_unicode_Λ_😇.xlsx" doesn't use 0xC3AA for the capital lambda...
         // u8"/9_unicode_\u039B_\U0001F607.xlsx" gives the correct output
         xlnt_assert(round_trip_matches_rw(path_helper::test_file(u8"9_unicode_\u039B_\U0001F607.xlsx")));

@@ -34,7 +34,7 @@ namespace detail {
 
 void open_stream(std::ifstream &stream, const xlnt::path &path)
 {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     open_stream(stream, path.wstring());
 #else
     open_stream(stream, path.string());
@@ -43,7 +43,7 @@ void open_stream(std::ifstream &stream, const xlnt::path &path)
 
 void open_stream(std::ofstream &stream, const xlnt::path &path)
 {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     open_stream(stream, path.wstring());
 #else
     open_stream(stream, path.string());
@@ -52,7 +52,7 @@ void open_stream(std::ofstream &stream, const xlnt::path &path)
 
 void open_stream(std::ifstream &stream, const std::string &path)
 {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     open_stream(stream, xlnt::path(path).wstring());
 #else
     errno = 0;
@@ -62,7 +62,7 @@ void open_stream(std::ifstream &stream, const std::string &path)
 
 void open_stream(std::ofstream &stream, const std::string &path)
 {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     open_stream(stream, xlnt::path(path).wstring());
 #else
     errno = 0;
@@ -70,7 +70,7 @@ void open_stream(std::ofstream &stream, const std::string &path)
 #endif
 }
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
 void open_stream(std::ifstream &stream, const std::wstring &path)
 {
     errno = 0;
@@ -87,7 +87,7 @@ void open_stream(std::ofstream &stream, const std::wstring &path)
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
 void open_stream(std::ifstream &stream, std::u8string_view path)
 {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     open_stream(stream, xlnt::path(path).wstring());
 #elif XLNT_HAS_FEATURE(FILESYSTEM)
     errno = 0;
@@ -106,7 +106,7 @@ void open_stream(std::ifstream &stream, std::u8string_view path)
 
 void open_stream(std::ofstream &stream, std::u8string_view path)
 {
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     open_stream(stream, xlnt::path(path).wstring());
 #elif XLNT_HAS_FEATURE(FILESYSTEM)
     errno = 0;

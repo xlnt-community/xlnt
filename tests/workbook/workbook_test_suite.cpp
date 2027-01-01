@@ -829,7 +829,7 @@ public:
         xlnt_assert_differs(wb_path, wb_load1);
         wb_load1.load(file.string());
         xlnt_assert(wb_path.compare(wb_load1, false));
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
         // load with wstring
         xlnt::workbook wb_load2;
         wb_load2.load(file.wstring());
@@ -880,7 +880,7 @@ public:
         xlnt_assert_differs(wb_path, wb_load1);
         wb_load1.load(file_as_string, password);
         xlnt_assert(wb_path.compare(wb_load1, false));
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
         // load with wstring
         xlnt::workbook wb_load2;
         wb_load2.load(file.wstring(), xlnt::to_char_ptr(password));
@@ -939,7 +939,7 @@ public:
         xlnt::workbook wb_load1;
         xlnt_assert_throws(wb_load1.load(file_as_string, invalid_password), xlnt::invalid_password);
         xlnt_assert_throws(wb_load1.load(file_as_string), xlnt::invalid_password); // also invalid with no password
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
         // load with wstring
         xlnt::workbook wb_load2;
         xlnt_assert_throws(wb_load2.load(file.wstring(), xlnt::to_char_ptr(invalid_password)), xlnt::invalid_password);
@@ -990,7 +990,7 @@ public:
         xlnt::workbook wb_load1;
         xlnt_assert_throws(wb_load1.load(file_as_string), xlnt::invalid_file);
         xlnt_assert_throws(wb_load1.load(file_as_string, invalid_password), xlnt::invalid_file);
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
         // load with wstring
         xlnt::workbook wb_load2;
         xlnt_assert_throws(wb_load2.load(file.wstring()), xlnt::invalid_file);

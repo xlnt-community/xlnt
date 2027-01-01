@@ -131,7 +131,16 @@ void streaming_workbook_reader::open(const std::string &filename)
     open(*stream_);
 }
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(U8_STRING_VIEW)
+void streaming_workbook_reader::open(std::u8string_view filename)
+{
+    stream_.reset(new std::ifstream());
+    xlnt::detail::open_stream(static_cast<std::ifstream &>(*stream_), filename);
+    open(*stream_);
+}
+#endif
+
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
 void streaming_workbook_reader::open(const std::wstring &filename)
 {
     stream_.reset(new std::ifstream());

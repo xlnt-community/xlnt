@@ -40,18 +40,12 @@ class path;
 
 namespace detail {
 
-/// Opens a file stream at the specified path. On Windows, the path is
-/// expected to be encoded as UTF-8 and will be converted internally
-/// to UTF-16 before opening, so that files with special Unicode characters
-/// outside of the global language locale can be opened without issues.
+/// Opens a file stream at the specified path.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
 XLNT_API_INTERNAL void open_stream(std::ifstream &stream, const xlnt::path &path);
 
-/// Opens a file stream at the specified path. On Windows, the path is
-/// expected to be encoded as UTF-8 and will be converted internally
-/// to UTF-16 before opening, so that files with special Unicode characters
-/// outside of the global language locale can be opened without issues.
+/// Opens a file stream at the specified path.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
 XLNT_API_INTERNAL void open_stream(std::ofstream &stream, const xlnt::path &path);
@@ -90,7 +84,7 @@ XLNT_API_INTERNAL void open_stream(std::ifstream &stream, std::u8string_view pat
 XLNT_API_INTERNAL void open_stream(std::ofstream &stream, std::u8string_view path);
 #endif
 
-#if XLNT_HAS_FEATURE(WIDE_STREAM_OPEN_USABLE)
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
 /// Opens a file stream at the specified path.
 /// Resets errno to 0 before opening the file,
 /// so errno can be checked afterwards for the internal error.
