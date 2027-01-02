@@ -21,9 +21,12 @@
 // @license: http://www.opensource.org/licenses/mit-license.php
 // @author: see AUTHORS file
 
+#include <algorithm>
 #include <cstddef>
 
-#include <xlnt/cell/index_types.hpp>
+#include <xlnt/cell/cell_reference.hpp>
+#include <xlnt/utils/exceptions.hpp>
+#include <xlnt/worksheet/range_reference.hpp>
 #include <detail/constants.hpp>
 #include <detail/serialization/shared_formula.hpp>
 
@@ -91,103 +94,89 @@ std::size_t find_bracket_end(const std::string &formula, std::size_t position)
     return formula.size();
 }
 
-// A cell (A1), column (A) or row (1), each part with an optional $
-struct reference_parts
+// Returns false for words that can't be a part of a reference, for example names with other characters.
+bool has_reference_characters(const std::string &word)
 {
-    bool has_column = false;
-    bool has_row = false;
-    bool absolute_column = false;
-    bool absolute_row = false;
-    long long column = 0;
-    long long row = 0;
-};
-
-// Returns false if word is something else, for example a number, a function or a defined name.
-bool parse_reference(const std::string &word, reference_parts &parts)
-{
-    std::size_t position = 0;
-    bool absolute = word[position] == '$';
-    position += absolute ? 1 : 0;
-
-    const auto column_start = position;
-    while (position < word.size() && is_letter(word[position]))
-    {
-        ++position;
-    }
-
-    const auto column_length = position - column_start;
-    if (column_length > 3)
-    {
-        return false;
-    }
-
-    if (column_length > 0)
-    {
-        parts.has_column = true;
-        parts.absolute_column = absolute;
-        parts.column = xlnt::column_t::column_index_from_string(word.substr(column_start, column_length));
-
-        if (parts.column > xlnt::constants::max_column_reference_default().index)
-        {
-            return false;
-        }
-
-        absolute = position < word.size() && word[position] == '$';
-        position += absolute ? 1 : 0;
-    }
-
-    const auto row_start = position;
-    while (position < word.size() && is_digit(word[position]) && position - row_start < 10)
-    {
-        parts.row = parts.row * 10 + (word[position] - '0');
-        ++position;
-    }
-
-    if (position != word.size())
-    {
-        return false;
-    }
-
-    if (position == row_start)
-    {
-        return parts.has_column && !absolute;
-    }
-
-    parts.has_row = true;
-    parts.absolute_row = absolute;
-
-    return parts.row >= xlnt::constants::min_row() && parts.row <= xlnt::constants::max_row_reference_default();
+    return !word.empty() && std::all_of(word.begin(), word.end(), [](char c) {
+        return is_letter(c) || is_digit(c) || c == '$';
+    });
 }
 
-std::string translate_reference(const reference_parts &parts, long long row_offset, long long column_offset)
+// This is checked before cell_reference is used, because exceptions for each number and constant are slow.
+bool may_be_cell(const std::string &word)
 {
-    const auto column = parts.column + (parts.absolute_column ? 0 : column_offset);
-    const auto row = parts.row + (parts.absolute_row ? 0 : row_offset);
+    return has_reference_characters(word) && !is_digit(word.front()) && is_digit(word.back());
+}
+
+// Moves the relative parts of a cell. Columns (A:B) have no row and rows (1:2) have no column.
+std::string translate_reference(const xlnt::cell_reference &reference, long long row_offset, long long column_offset,
+    bool has_row = true, bool has_column = true)
+{
+    const auto column = static_cast<long long>(reference.column_index())
+        + (has_column && !reference.column_absolute() ? column_offset : 0);
+    const auto row = static_cast<long long>(reference.row()) + (has_row && !reference.row_absolute() ? row_offset : 0);
+
+    if (column < xlnt::constants::min_column().index || column > xlnt::constants::max_column().index
+        || row < xlnt::constants::min_row() || row > xlnt::constants::max_row())
+    {
+        return "#REF!";
+    }
+
     std::string result;
 
-    if (parts.has_column)
+    if (has_column)
     {
-        if (column < xlnt::constants::min_column().index || column > xlnt::constants::max_column_reference_default().index)
-        {
-            return "#REF!";
-        }
-
-        result.append(parts.absolute_column ? "$" : "");
+        result.append(reference.column_absolute() ? "$" : "");
         result.append(xlnt::column_t::column_string_from_index(static_cast<xlnt::column_t::index_t>(column)));
     }
 
-    if (parts.has_row)
+    if (has_row)
     {
-        if (row < xlnt::constants::min_row() || row > xlnt::constants::max_row_reference_default())
-        {
-            return "#REF!";
-        }
-
-        result.append(parts.absolute_row ? "$" : "");
+        result.append(reference.row_absolute() ? "$" : "");
         result.append(std::to_string(row));
     }
 
     return result;
+}
+
+// Returns false if word is something else than a cell or a range of cells, columns or rows.
+bool translate_word(const std::string &word, long long row_offset, long long column_offset, std::string &result)
+{
+    try
+    {
+        if (word.find(':') == std::string::npos)
+        {
+            const xlnt::cell_reference cell(word);
+
+            if (cell.row() < xlnt::constants::min_row())
+            {
+                return false;
+            }
+
+            result.append(translate_reference(cell, row_offset, column_offset));
+            return true;
+        }
+
+        const xlnt::range_reference range(word);
+        const auto first = range.top_left();
+        const auto last = range.bottom_right();
+
+        if (first.row() < xlnt::constants::min_row() || last.row() < xlnt::constants::min_row())
+        {
+            return false;
+        }
+
+        const auto has_row = !range.whole_column();
+        const auto has_column = !range.whole_row();
+        result.append(translate_reference(first, row_offset, column_offset, has_row, has_column));
+        result.push_back(':');
+        result.append(translate_reference(last, row_offset, column_offset, has_row, has_column));
+        return true;
+    }
+    catch (const xlnt::exception &)
+    {
+        return false;
+    }
 }
 
 } // namespace
@@ -195,9 +184,11 @@ std::string translate_reference(const reference_parts &parts, long long row_offs
 namespace xlnt {
 namespace detail {
 
-std::string translate_formula(const std::string &formula, long long row_offset, long long column_offset)
+std::string translate_formula(const std::string &formula, long long row_offset, long long column_offset,
+    const std::unordered_set<std::string> &defined_names)
 {
     std::string result;
+    result.reserve(formula.size());
     std::size_t position = 0;
 
     while (position < formula.size())
@@ -215,6 +206,13 @@ std::string translate_formula(const std::string &formula, long long row_offset, 
         if (c == '[')
         {
             position = find_bracket_end(formula, position);
+
+            // Defined name of an external workbook, for example [1]!Name
+            if (position < formula.size() && formula[position] == '!')
+            {
+                position = find_word_end(formula, position + 1);
+            }
+
             result.append(formula, start, position - start);
             continue;
         }
@@ -236,8 +234,6 @@ std::string translate_formula(const std::string &formula, long long row_offset, 
 
         position = find_word_end(formula, position);
         const auto word = formula.substr(start, position - start);
-        reference_parts first;
-        const auto is_reference = parse_reference(word, first);
 
         if (next_character(position) == ':')
         {
@@ -256,26 +252,19 @@ std::string translate_formula(const std::string &formula, long long row_offset, 
                 continue;
             }
 
-            reference_parts second;
+            const auto second = formula.substr(second_start, second_end - second_start);
 
-            // Columns (A:B) and rows (1:2) are only references as a range.
-            if (is_reference && first.has_column != first.has_row && second_end != second_start && !is_name(next)
-                && parse_reference(formula.substr(second_start, second_end - second_start), second)
-                && first.has_column == second.has_column && first.has_row == second.has_row)
+            if (!is_name(next) && has_reference_characters(word) && has_reference_characters(second)
+                && defined_names.count(word) == 0 && defined_names.count(second) == 0
+                && translate_word(formula.substr(start, second_end - start), row_offset, column_offset, result))
             {
                 position = second_end;
-                result.append(translate_reference(first, row_offset, column_offset));
-                result.push_back(':');
-                result.append(translate_reference(second, row_offset, column_offset));
                 continue;
             }
         }
 
-        if (is_reference && first.has_column && first.has_row && !is_name(next_character(position)))
-        {
-            result.append(translate_reference(first, row_offset, column_offset));
-        }
-        else
+        if (is_name(next_character(position)) || !may_be_cell(word) || defined_names.count(word) != 0
+            || !translate_word(word, row_offset, column_offset, result))
         {
             result.append(word);
         }
@@ -284,24 +273,25 @@ std::string translate_formula(const std::string &formula, long long row_offset, 
     return result;
 }
 
-std::string resolve_shared_formula(shared_formula_map &formulas, int shared_index, bool is_master_cell,
+std::string resolve_shared_formula(shared_formula_data &shared_formulae, int shared_index, bool is_master_cell,
     const Cell_Reference &reference, const std::string &formula)
 {
     if (!is_master_cell)
     {
-        const auto shared = formulas.find(shared_index);
+        const auto shared = shared_formulae.formulae.find(shared_index);
 
-        if (shared != formulas.end())
+        if (shared != shared_formulae.formulae.end())
         {
             const auto &origin = shared->second.origin;
             return translate_formula(shared->second.formula,
                 static_cast<long long>(reference.row) - static_cast<long long>(origin.row),
-                static_cast<long long>(reference.column) - static_cast<long long>(origin.column));
+                static_cast<long long>(reference.column) - static_cast<long long>(origin.column),
+                shared_formulae.defined_names);
         }
     }
     else
     {
-        auto &shared = formulas[shared_index];
+        auto &shared = shared_formulae.formulae[shared_index];
         shared.origin = reference;
         shared.formula = formula;
     }

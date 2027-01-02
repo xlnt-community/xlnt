@@ -567,9 +567,9 @@ public:
     {
         const auto path = path_helper::test_file("21_shared_formulae.xlsx");
         const std::unordered_map<std::string, std::string> expected = {
-            {"B2", "$A2*B$1"}, {"C2", "$A2*C$1"}, {"D2", "A2+1"}, {"E2", "SUM(A$1:A2)+Sheet1!$A$1*0"},
-            {"B3", "$A3*B$1"}, {"C3", "$A3*C$1"}, {"D3", "A3+1"}, {"E3", "SUM(A$1:A3)+Sheet1!$A$1*0"},
-            {"B4", "$A4*B$1"}, {"C4", "$A4*C$1"}, {"D4", "A4+1"}, {"E4", "SUM(A$1:A4)+Sheet1!$A$1*0"}};
+            {"B2", "$A2*B$1"}, {"C2", "$A2*C$1"}, {"D2", "A2+1"}, {"E2", "SUM(A$1:A2)+Sheet1!$A$1*0"}, {"F2", "A2*YTD2024"},
+            {"B3", "$A3*B$1"}, {"C3", "$A3*C$1"}, {"D3", "A3+1"}, {"E3", "SUM(A$1:A3)+Sheet1!$A$1*0"}, {"F3", "A3*YTD2024"},
+            {"B4", "$A4*B$1"}, {"C4", "$A4*C$1"}, {"D4", "A4+1"}, {"E4", "SUM(A$1:A4)+Sheet1!$A$1*0"}, {"F4", "A4*YTD2024"}};
 
         xlnt::workbook wb;
         wb.load(path);

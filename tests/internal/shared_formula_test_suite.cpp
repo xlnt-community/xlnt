@@ -32,6 +32,7 @@ public:
         register_test(test_translate_cells);
         register_test(test_translate_columns_and_rows);
         register_test(test_translate_outside_of_worksheet);
+        register_test(test_translate_after_default_maximum);
         register_test(test_translate_sheet_names);
         register_test(test_translate_keeps_other_text);
     }
@@ -60,8 +61,24 @@ public:
         using xlnt::detail::translate_formula;
 
         xlnt_assert_equals(translate_formula("A1+B2", -1, 0), "#REF!+B1");
-        xlnt_assert_equals(translate_formula("XFD1+A1048576", 1, 0), "XFD2+#REF!");
-        xlnt_assert_equals(translate_formula("XFD1+A1048576", 0, 1), "#REF!+B1048576");
+        xlnt_assert_equals(translate_formula("A1+B2", 0, -1), "#REF!+A2");
+        xlnt_assert_equals(translate_formula("SUM(A:B)+SUM(1:2)", -1, -1), "SUM(#REF!:A)+SUM(#REF!:1)");
+        xlnt_assert_equals(translate_formula("A4294967295+A4294967294", 1, 0), "#REF!+A4294967295");
+    }
+
+    void test_translate_after_default_maximum()
+    {
+        using xlnt::detail::translate_formula;
+
+        // xlnt supports more columns and rows than XFD1048576.
+        xlnt_assert_equals(translate_formula("XFD1+A1048576", 1, 1), "XFE2+B1048577");
+        xlnt_assert_equals(translate_formula("XFE1+A1048577", 1, 1), "XFF2+B1048578");
+        xlnt_assert_equals(translate_formula("SUM(XFD:XFE)+SUM(1048576:1048577)", 1, 1), "SUM(XFE:XFF)+SUM(1048577:1048578)");
+
+        // Defined names take precedence there.
+        xlnt_assert_equals(translate_formula("A1*YTD2024+YTD2025", 1, 0, {"YTD2024"}), "A2*YTD2024+YTD2026");
+        xlnt_assert_equals(translate_formula("SUM(A1:YTD2024)", 1, 0, {"YTD2024"}), "SUM(A2:YTD2024)");
+        xlnt_assert_equals(translate_formula("A1*[1]!YTD2024", 1, 0), "A2*[1]!YTD2024");
     }
 
     void test_translate_sheet_names()
@@ -83,7 +100,7 @@ public:
 
         xlnt_assert_equals(translate_formula("\"A1 \"\"B1\"\"\"&A1", 1, 0), "\"A1 \"\"B1\"\"\"&A2");
         xlnt_assert_equals(translate_formula("LOG10(A1)+1E5+2.5E-3", 1, 0), "LOG10(A2)+1E5+2.5E-3");
-        xlnt_assert_equals(translate_formula("my_A1+A1.x+ABCD1+XFE1+A0+A1048577", 1, 0), "my_A1+A1.x+ABCD1+XFE1+A0+A1048577");
+        xlnt_assert_equals(translate_formula("my_A1+A1.x+ABCD1+A0+$A$0+A4294967296+TRUE", 1, 0), "my_A1+A1.x+ABCD1+A0+$A$0+A4294967296+TRUE");
         xlnt_assert_equals(translate_formula("SUM(Table1[A1],Table1[[#Data],[B1']]:[C1]])+A1", 1, 0), "SUM(Table1[A1],Table1[[#Data],[B1']]:[C1]])+A2");
         xlnt_assert_equals(translate_formula("IF(A1,TRUE,#N/A)+#REF!", 1, 0), "IF(A2,TRUE,#N/A)+#REF!");
         xlnt_assert_equals(translate_formula("", 1, 0), "");

@@ -442,7 +442,7 @@ private:
 
     std::unique_ptr<detail::cell_impl> streaming_cell_;
 
-    shared_formula_map shared_formulae_;
+    shared_formula_data shared_formulae_;
     std::unordered_map<std::string, std::string> array_formulae_;
 
     detail::worksheet_impl *current_worksheet_ = nullptr;

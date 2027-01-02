@@ -174,7 +174,7 @@ xlnt::cell_type type_from_string(const std::string &str)
     return xlnt::cell::type::shared_string;
 }
 
-xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_map &shared_formulae)
+xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_data &shared_formulae)
 {
     xlnt::detail::Cell c;
     for (auto &attr : parser->attribute_map())
@@ -289,7 +289,7 @@ xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::uno
 }
 
 // <row> inside <sheetData> element
-std::pair<xlnt::row_properties, int> parse_row(xml::parser *parser, std::vector<xlnt::detail::Cell> &parsed_cells, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_map &shared_formulae)
+std::pair<xlnt::row_properties, int> parse_row(xml::parser *parser, std::vector<xlnt::detail::Cell> &parsed_cells, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_data &shared_formulae)
 {
     std::pair<xlnt::row_properties, int> props;
     for (auto &attr : parser->attribute_map())
@@ -377,7 +377,7 @@ std::pair<xlnt::row_properties, int> parse_row(xml::parser *parser, std::vector<
 }
 
 // <sheetData> inside <worksheet> element
-Sheet_Data parse_sheet_data(xml::parser *parser, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_map &shared_formulae)
+Sheet_Data parse_sheet_data(xml::parser *parser, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_data &shared_formulae)
 {
     Sheet_Data sheet_data;
     int level = 1; // nesting level
@@ -566,7 +566,7 @@ std::string xlsx_consumer::read_worksheet_begin(const std::string &rel_id)
     }
 
     array_formulae_.clear();
-    shared_formulae_.clear();
+    shared_formulae_.formulae.clear();
 
     auto it_title = std::find_if(target_.d_->sheet_title_rel_id_map_.begin(),
         target_.d_->sheet_title_rel_id_map_.end(),
@@ -2223,6 +2223,7 @@ void xlsx_consumer::read_office_document(const std::string &content_type) // CT_
                 parser().attribute_map(); // skip remaining attributes
                 name.value = read_text();
                 defined_names_.push_back(name);
+                shared_formulae_.defined_names.insert(name.name);
 
                 expect_end_element(qn("spreadsheetml", "definedName"));
             }

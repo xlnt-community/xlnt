@@ -25,6 +25,7 @@
 
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 
 #include <detail/serialization/serialisation_helpers.hpp>
 #include <detail/xlnt_config_impl.hpp>
@@ -42,21 +43,34 @@ struct shared_formula
 };
 
 /// <summary>
-/// Shared formulas of a worksheet by their shared index (attribute "si").
+/// What is needed to find the formula of a cell that belongs to a shared formula.
 /// </summary>
-using shared_formula_map = std::unordered_map<int, shared_formula>;
+struct shared_formula_data
+{
+    /// <summary>
+    /// Shared formulas of the current worksheet by their shared index (attribute "si").
+    /// </summary>
+    std::unordered_map<int, shared_formula> formulae;
+
+    /// <summary>
+    /// Defined names of the workbook.
+    /// </summary>
+    std::unordered_set<std::string> defined_names;
+};
 
 /// <summary>
 /// Moves the relative references in formula by the given number of rows and columns, as if the cell
 /// with the formula was copied. References that would be outside of the worksheet become #REF!.
+/// Names after XFD1048576 such as YTD2024 can be a cell or a defined name, and defined names take precedence.
 /// </summary>
-XLNT_API_INTERNAL std::string translate_formula(const std::string &formula, long long row_offset, long long column_offset);
+XLNT_API_INTERNAL std::string translate_formula(const std::string &formula, long long row_offset, long long column_offset,
+    const std::unordered_set<std::string> &defined_names = {});
 
 /// <summary>
 /// Returns the formula of the cell at reference, which belongs to the shared formula with the given index.
-/// If the cell defines the shared formula, it is added to formulas.
+/// If the cell defines the shared formula, it is added to shared_formulae.
 /// </summary>
-std::string resolve_shared_formula(shared_formula_map &formulas, int shared_index, bool is_master_cell,
+std::string resolve_shared_formula(shared_formula_data &shared_formulae, int shared_index, bool is_master_cell,
     const Cell_Reference &reference, const std::string &formula);
 
 } // namespace detail
