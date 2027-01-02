@@ -43,6 +43,7 @@
 #include <detail/serialization/custom_value_traits.hpp>
 #include <detail/serialization/defined_name.hpp>
 #include <detail/serialization/serialisation_helpers.hpp>
+#include <detail/serialization/shared_formula.hpp>
 #include <detail/serialization/vector_streambuf.hpp>
 #include <detail/serialization/xlsx_consumer.hpp>
 #include <detail/serialization/zstream.hpp>
@@ -173,7 +174,7 @@ xlnt::cell_type type_from_string(const std::string &str)
     return xlnt::cell::type::shared_string;
 }
 
-xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::unordered_map<std::string, std::string> &array_formulae, std::unordered_map<int, std::string> &shared_formulae)
+xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_data &shared_formulae)
 {
     xlnt::detail::Cell c;
     for (auto &attr : parser->attribute_map())
@@ -199,6 +200,10 @@ xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::uno
             xlnt::detail::parse(attr.second.value, c.cell_metadata_idx);
         }
     }
+    bool has_shared_formula = false;
+    bool is_master_cell = false;
+    int shared_index = 0;
+    std::string array_formula_ref;
     int level = 1; // nesting level
         // 1 == <c>
         // 2 == <v>/<f>
@@ -210,14 +215,19 @@ xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::uno
         switch (e)
         {
         case xml::parser::start_element: {
-            if (string_equal(parser->name(), "f") && parser->attribute_present("t"))
+            if (level == 1 && string_equal(parser->name(), "f") && parser->attribute_present("t"))
             {
-                // Skip shared formulas with a ref attribute because it indicates that this
-                // is the master cell which will be handled in the xml::parser::characters case.
-                if (parser->attribute("t") == "shared" && !parser->attribute_present("ref"))
+                auto formula_type = parser->attribute("t");
+                if (formula_type == "shared")
                 {
-                    auto shared_index = parser->attribute<int>("si");
-                    c.formula_string = shared_formulae[shared_index];
+                    has_shared_formula = true;
+                    shared_index = parser->attribute<int>("si");
+                    // The ref attribute indicates that this is the master cell.
+                    is_master_cell = parser->attribute_present("ref");
+                }
+                else if (formula_type == "array")
+                {
+                    array_formula_ref = parser->attribute("ref");
                 }
             }
             ++level;
@@ -241,21 +251,6 @@ xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::uno
                 else if (string_equal(parser->name(), "f"))
                 {
                     c.formula_string += std::move(parser->value());
-
-                    if (parser->attribute_present("t"))
-                    {
-                        auto formula_ref = parser->attribute("ref");
-                        auto formula_type = parser->attribute("t");
-                        if (formula_type == "shared")
-                        {
-                            auto shared_index = parser->attribute<int>("si");
-                            shared_formulae[shared_index] = c.formula_string;
-                        }
-                        else if (formula_type == "array")
-                        {
-                            array_formulae[formula_ref] = c.formula_string;
-                        }
-                    }
                 }
             }
             else if (level == 3)
@@ -280,11 +275,21 @@ xlnt::detail::Cell parse_cell(xlnt::row_t row_arg, xml::parser *parser, std::uno
         // Prevents unhandled exceptions from being triggered.
         parser->attribute_map();
     }
+
+    if (has_shared_formula)
+    {
+        c.formula_string = xlnt::detail::resolve_shared_formula(shared_formulae, shared_index, is_master_cell, c.ref, c.formula_string);
+    }
+    else if (!array_formula_ref.empty() && !c.formula_string.empty())
+    {
+        array_formulae[array_formula_ref] = c.formula_string;
+    }
+
     return c;
 }
 
 // <row> inside <sheetData> element
-std::pair<xlnt::row_properties, int> parse_row(xml::parser *parser, std::vector<xlnt::detail::Cell> &parsed_cells, std::unordered_map<std::string, std::string> &array_formulae, std::unordered_map<int, std::string> &shared_formulae)
+std::pair<xlnt::row_properties, int> parse_row(xml::parser *parser, std::vector<xlnt::detail::Cell> &parsed_cells, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_data &shared_formulae)
 {
     std::pair<xlnt::row_properties, int> props;
     for (auto &attr : parser->attribute_map())
@@ -372,7 +377,7 @@ std::pair<xlnt::row_properties, int> parse_row(xml::parser *parser, std::vector<
 }
 
 // <sheetData> inside <worksheet> element
-Sheet_Data parse_sheet_data(xml::parser *parser, std::unordered_map<std::string, std::string> &array_formulae, std::unordered_map<int, std::string> &shared_formulae)
+Sheet_Data parse_sheet_data(xml::parser *parser, std::unordered_map<std::string, std::string> &array_formulae, xlnt::detail::shared_formula_data &shared_formulae)
 {
     Sheet_Data sheet_data;
     int level = 1; // nesting level
@@ -561,7 +566,7 @@ std::string xlsx_consumer::read_worksheet_begin(const std::string &rel_id)
     }
 
     array_formulae_.clear();
-    shared_formulae_.clear();
+    shared_formulae_.formulae.clear();
 
     auto it_title = std::find_if(target_.d_->sheet_title_rel_id_map_.begin(),
         target_.d_->sheet_title_rel_id_map_.end(),
@@ -1611,7 +1616,6 @@ bool xlsx_consumer::has_cell()
                 {
                     has_array_formula = true;
                     formula_range = range_reference(parser().attribute("ref"));
-                    is_master_cell = true;
                 }
             }
 
@@ -1620,24 +1624,14 @@ bool xlsx_consumer::has_cell()
 
             formula_string = read_text();
 
-            if (is_master_cell)
+            if (has_shared_formula)
             {
-                if (has_shared_formula)
-                {
-                    shared_formulae_[shared_formula_index] = formula_string;
-                }
-                else if (has_array_formula)
-                {
-                    array_formulae_[formula_range.to_string()] = formula_string;
-                }
+                formula_string = resolve_shared_formula(shared_formulae_, shared_formula_index, is_master_cell,
+                    Cell_Reference(reference.row(), reference.column_index()), formula_string);
             }
-            else if (has_shared_formula)
+            else if (has_array_formula)
             {
-                auto shared_formula = shared_formulae_.find(shared_formula_index);
-                if (shared_formula != shared_formulae_.end())
-                {
-                    formula_string = shared_formula->second;
-                }
+                array_formulae_[formula_range.to_string()] = formula_string;
             }
         }
         else if (current_element == qn("spreadsheetml", "is")) // CT_Rst
@@ -2229,6 +2223,7 @@ void xlsx_consumer::read_office_document(const std::string &content_type) // CT_
                 parser().attribute_map(); // skip remaining attributes
                 name.value = read_text();
                 defined_names_.push_back(name);
+                shared_formulae_.defined_names.insert(to_lower_case(name.name));
 
                 expect_end_element(qn("spreadsheetml", "definedName"));
             }
