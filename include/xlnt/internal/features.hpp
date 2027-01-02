@@ -207,16 +207,19 @@
 /// For all other cases and operating systems, setting `std::locale::global` and/or `setlocale` to a UTF-8 encoding
 /// should work if the operating system supports UTF-8 character encodings.
 ///
-/// Alternatively, XLNT_DETAIL_FEATURE_WIDE_PATHS can be used to check that Unicode paths are available on Windows.
+/// Alternatively, XLNT_DETAIL_FEATURE_WSTRING_PATHS can be used to check that Unicode paths are available on Windows.
+///
+/// Our implementation uses std::wstring for the related code,
+/// so we need to check for XLNT_HAS_FEATURE(CPP_LIB_WIDE_CHARS) too.
 /// </summary>
-#if XLNT_HAS_FEATURE(OS_WINDOWS) && XLNT_HAS_FEATURE(CPP_LIB_WIDE_CHARS) && !defined(__CYGWIN__) && !defined(__MSYS__)
-    #define XLNT_DETAIL_FEATURE_WIDE_PATHS 1
+#if XLNT_HAS_FEATURE(NATIVE_WINDOWS) && XLNT_HAS_FEATURE(CPP_LIB_WIDE_CHARS)
+    #define XLNT_DETAIL_FEATURE_WSTRING_PATHS 1
 #else
-    #define XLNT_DETAIL_FEATURE_WIDE_PATHS -1
+    #define XLNT_DETAIL_FEATURE_WSTRING_PATHS -1
 #endif
 
 /// <summary>
-/// For a full explanation about why the following is needed, check the documentation of XLNT_DETAIL_FEATURE_WIDE_PATHS.
+/// For a full explanation about why the following is needed, check the documentation of XLNT_DETAIL_FEATURE_WSTRING_PATHS.
 /// The following is necessary because std::fstream::open does not contain overloads
 /// for const wchar_t* or const std::wstring& in the C++ standard: https://en.cppreference.com/cpp/io/basic_fstream/open
 /// Some of these overloads exist in certain compilers, but are compiler-specific.

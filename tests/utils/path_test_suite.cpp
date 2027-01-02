@@ -35,13 +35,13 @@ public:
     path_test_suite()
     {
         register_test(test_exists);
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
         register_test(test_empty_path_wide);
 #endif
         register_test(test_append);
         register_test(test_parent);
         register_test(test_relative_to);
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
         register_test(test_append_wide);
 #endif
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
@@ -67,7 +67,7 @@ public:
         xlnt_assert(temp.get_path().exists());
     }
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
     void test_empty_path_wide()
     {
         xlnt::path empty_path;
@@ -145,7 +145,7 @@ public:
 #endif
     }
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
     void test_append_wide()
     {
         xlnt::path path(L"🤔🥳😇");

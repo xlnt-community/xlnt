@@ -71,7 +71,7 @@ public:
     /// </summary>
     path(const std::string &path_string, char sep);
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
     /// <summary>
     /// Counstruct a path from a wstring representing the path.
     /// </summary>
@@ -151,7 +151,7 @@ public:
     /// </summary>
     const std::string &string() const;
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
     /// <summary>
     /// Create a wstring representing this path separated by the provided
     /// separator or the system-default separator if not provided.
@@ -210,7 +210,7 @@ public:
     /// </summary>
     path append(const std::string &to_append) const;
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
     /// <summary>
     /// Append the provided part to this path and return the result.
     /// </summary>

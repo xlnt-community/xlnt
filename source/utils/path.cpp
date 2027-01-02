@@ -117,7 +117,7 @@ std::vector<std::string> split_path(const std::string &path, char delim)
     return split;
 }
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
 bool file_exists(const std::wstring &path)
 {
     struct _stat info;
@@ -183,7 +183,7 @@ path::path(const std::string &path_string, char sep)
     }
 }
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
 path::path(const std::wstring &path_string)
 {
     std::wstring path_modified;
@@ -278,7 +278,7 @@ const std::string &path::string() const
     return internal_;
 }
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
 std::wstring path::wstring() const
 {
     const std::string &path_str = string();
@@ -336,7 +336,7 @@ bool path::exists() const
 
 bool path::is_directory() const
 {
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
     return directory_exists(wstring());
 #else
     return directory_exists(string());
@@ -345,7 +345,7 @@ bool path::is_directory() const
 
 bool path::is_file() const
 {
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
     return file_exists(wstring());
 #else
     return file_exists(string());
@@ -446,7 +446,7 @@ path path::append(const std::string &to_append) const
     return copy;
 }
 
-#if XLNT_HAS_FEATURE(WIDE_PATHS)
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
 path path::append(const std::wstring &to_append) const
 {
     const int allocated_size = WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, to_append.c_str(), static_cast<int>(to_append.length()), nullptr, 0, nullptr, nullptr);
