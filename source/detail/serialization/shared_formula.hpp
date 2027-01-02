@@ -53,15 +53,21 @@ struct shared_formula_data
     std::unordered_map<int, shared_formula> formulae;
 
     /// <summary>
-    /// Defined names of the workbook.
+    /// Defined names of the workbook in lower case, because they are not case-sensitive.
     /// </summary>
     std::unordered_set<std::string> defined_names;
 };
 
 /// <summary>
+/// Returns name with the letters A to Z in lower case, as expected in defined_names.
+/// </summary>
+std::string to_lower_case(std::string name);
+
+/// <summary>
 /// Moves the relative references in formula by the given number of rows and columns, as if the cell
 /// with the formula was copied. References that would be outside of the worksheet become #REF!.
 /// Names after XFD1048576 such as YTD2024 can be a cell or a defined name, and defined names take precedence.
+/// The defined names have to be in lower case.
 /// </summary>
 XLNT_API_INTERNAL std::string translate_formula(const std::string &formula, long long row_offset, long long column_offset,
     const std::unordered_set<std::string> &defined_names = {});

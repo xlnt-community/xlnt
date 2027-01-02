@@ -64,6 +64,7 @@ public:
         xlnt_assert_equals(translate_formula("A1+B2", 0, -1), "#REF!+A2");
         xlnt_assert_equals(translate_formula("SUM(A:B)+SUM(1:2)", -1, -1), "SUM(#REF!:A)+SUM(#REF!:1)");
         xlnt_assert_equals(translate_formula("A4294967295+A4294967294", 1, 0), "#REF!+A4294967295");
+        xlnt_assert_equals(translate_formula("SUM(A$1:B$4294967295)", 1, 1), "SUM(B$1:C$4294967295)");
     }
 
     void test_translate_after_default_maximum()
@@ -76,8 +77,9 @@ public:
         xlnt_assert_equals(translate_formula("SUM(XFD:XFE)+SUM(1048576:1048577)", 1, 1), "SUM(XFE:XFF)+SUM(1048577:1048578)");
 
         // Defined names take precedence there.
-        xlnt_assert_equals(translate_formula("A1*YTD2024+YTD2025", 1, 0, {"YTD2024"}), "A2*YTD2024+YTD2026");
-        xlnt_assert_equals(translate_formula("SUM(A1:YTD2024)", 1, 0, {"YTD2024"}), "SUM(A2:YTD2024)");
+        xlnt_assert_equals(translate_formula("A1*YTD2024+YTD2025", 1, 0, {"ytd2024"}), "A2*YTD2024+YTD2026");
+        xlnt_assert_equals(translate_formula("SUM(A1:YTD2024)", 1, 0, {"ytd2024"}), "SUM(A2:YTD2024)");
+        xlnt_assert_equals(translate_formula("A1*Ytd2024+SUM(A1:ytd2024)", 1, 0, {"ytd2024"}), "A2*Ytd2024+SUM(A2:ytd2024)");
         xlnt_assert_equals(translate_formula("A1*[1]!YTD2024", 1, 0), "A2*[1]!YTD2024");
     }
 

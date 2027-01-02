@@ -166,8 +166,9 @@ bool translate_word(const std::string &word, long long row_offset, long long col
             return false;
         }
 
-        const auto has_row = !range.whole_column();
-        const auto has_column = !range.whole_row();
+        // whole_column() and whole_row() are also true for cells in the first and last row or column.
+        const auto has_row = std::any_of(word.begin(), word.end(), is_digit);
+        const auto has_column = std::any_of(word.begin(), word.end(), is_letter);
         result.append(translate_reference(first, row_offset, column_offset, has_row, has_column));
         result.push_back(':');
         result.append(translate_reference(last, row_offset, column_offset, has_row, has_column));
@@ -183,6 +184,14 @@ bool translate_word(const std::string &word, long long row_offset, long long col
 
 namespace xlnt {
 namespace detail {
+
+std::string to_lower_case(std::string name)
+{
+    std::transform(name.begin(), name.end(), name.begin(), [](char c) {
+        return c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
+    });
+    return name;
+}
 
 std::string translate_formula(const std::string &formula, long long row_offset, long long column_offset,
     const std::unordered_set<std::string> &defined_names)
@@ -255,7 +264,7 @@ std::string translate_formula(const std::string &formula, long long row_offset, 
             const auto second = formula.substr(second_start, second_end - second_start);
 
             if (!is_name(next) && has_reference_characters(word) && has_reference_characters(second)
-                && defined_names.count(word) == 0 && defined_names.count(second) == 0
+                && defined_names.count(to_lower_case(word)) == 0 && defined_names.count(to_lower_case(second)) == 0
                 && translate_word(formula.substr(start, second_end - start), row_offset, column_offset, result))
             {
                 position = second_end;
@@ -263,7 +272,7 @@ std::string translate_formula(const std::string &formula, long long row_offset, 
             }
         }
 
-        if (is_name(next_character(position)) || !may_be_cell(word) || defined_names.count(word) != 0
+        if (is_name(next_character(position)) || !may_be_cell(word) || defined_names.count(to_lower_case(word)) != 0
             || !translate_word(word, row_offset, column_offset, result))
         {
             result.append(word);

@@ -2223,7 +2223,7 @@ void xlsx_consumer::read_office_document(const std::string &content_type) // CT_
                 parser().attribute_map(); // skip remaining attributes
                 name.value = read_text();
                 defined_names_.push_back(name);
-                shared_formulae_.defined_names.insert(name.name);
+                shared_formulae_.defined_names.insert(to_lower_case(name.name));
 
                 expect_end_element(qn("spreadsheetml", "definedName"));
             }
