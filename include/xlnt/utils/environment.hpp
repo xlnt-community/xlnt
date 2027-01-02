@@ -80,3 +80,16 @@
      (XLNT_C_17 >= version && XLNT_HAS_CPP_VERSION(XLNT_CPP_20)) || \
      (XLNT_C_23 >= version && XLNT_HAS_CPP_VERSION(XLNT_CPP_26)) \
      ))
+
+
+/// <summary>
+/// XLNT_HAS_FEATURE(feature) returns whether the `feature` is supported by the current build configuration.
+/// </summary>
+/// Currently, the following features are used in public code and
+/// can be considered stable (for internal features, see xlnt/internal/features.hpp):
+///  - U8_STRING_VIEW: returns whether a compliant std::u8string_view implementation is available
+///  - WSTRING_PATHS: returns whether wide strings (const wchar_t* / std::wstring) are available for use with filesystem paths
+///  - FSTREAM_WIDE_OPEN: returns whether XLNT offers wide paths for streams (std::fstream::open).
+#define XLNT_HAS_FEATURE(feature) (1/XLNT_DETAIL_FEATURE_##feature == 1)
+
+#include <xlnt/internal/features.hpp>

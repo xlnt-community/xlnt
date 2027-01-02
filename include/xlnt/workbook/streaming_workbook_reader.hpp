@@ -30,7 +30,12 @@
 #include <string>
 #include <vector>
 
+#if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
+  #include <string_view>
+#endif
+
 #include <xlnt/xlnt_config.hpp>
+#include <xlnt/utils/environment.hpp>
 
 namespace xml {
 class parser;
@@ -99,10 +104,26 @@ public:
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     void open(const std::string &filename);
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(U8_STRING_VIEW)
+    /// <summary>
+    /// Interprets file with the given filename as an XLSX file and sets
+    /// the content of this workbook to match that file.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
+    /// </summary>
+    void open(std::u8string_view filename);
+#endif
+
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.

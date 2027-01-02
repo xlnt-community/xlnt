@@ -326,6 +326,78 @@ jobs:
             - run: ./benchmarks/<< parameters.build-type >>/benchmark-styles
             - run: ./benchmarks/<< parameters.build-type >>/benchmark-writer
 
+  build-mingw-native:
+    machine:
+      image: "windows-server-2019-vs2019:current"
+    resource_class: "windows.medium"
+    parameters:
+      tests:
+        default: "ON"
+        type: string
+      benchmarks:
+        default: "OFF"
+        type: string
+      build-type:
+        default: Release
+        type: string
+      samples:
+        default: "OFF"
+        type: string
+      static:
+        default: "ON"
+        type: string
+      skip-internal-tests:
+        default: "OFF"
+        type: string
+      cmake-generator:
+        default: "Ninja"
+        type: string
+      warnings-as-errors:
+        default: "ON"
+        type: string
+      cxx-ver:
+        default: "14"
+        type: string
+      mingw-version:
+        default: "16.2.0"
+        type: string
+      mingw-bin:
+        default: "C:/ProgramData/chocolatey/lib/mingw/tools/install/mingw64/bin"
+        type: string
+    steps:
+      - checkout
+      - run: git submodule update --init --recursive
+      - run: choco install mingw --version << parameters.mingw-version >> -y --no-progress
+      - run: choco install cmake ninja -y --no-progress
+      - run: echo 'export PATH="'"$(cygpath -u '<< parameters.mingw-bin >>')"':$PATH:/c/Program Files/CMake/bin:/c/ProgramData/chocolatey/bin"' >> "$BASH_ENV"
+      - run: |
+          which cmake && cmake --version
+          which ninja && ninja --version
+          which g++ && g++ --version
+          # Check that the build is native MinGW - that is, XLNT_HAS_FEATURE(NATIVE_WINDOWS) is 1.
+          g++ -dumpmachine | grep -qx 'x86_64-w64-mingw32' || { echo "not native mingw-w64: $(g++ -dumpmachine)"; exit 1; }
+
+      - run: cmake -G "<< parameters.cmake-generator >>" -D CMAKE_C_COMPILER=gcc -D CMAKE_CXX_COMPILER=g++ -D XLNT_ALL_WARNINGS_AS_ERRORS=<< parameters.warnings-as-errors >> -D XLNT_CXX_LANG=<< parameters.cxx-ver >> -D STATIC=<< parameters.static >> -D SAMPLES=<< parameters.samples >> -D BENCHMARKS=<< parameters.benchmarks >> -D TESTS=<< parameters.tests >> -D XLNT_SKIP_INTERNAL_TESTS=<< parameters.skip-internal-tests >> -D CMAKE_BUILD_TYPE=<< parameters.build-type >> .
+      - run: cmake --build . -j4
+      - when:
+          condition: { equal: ["ON", << parameters.tests >>] }
+          steps:
+            - run: PATH="$PWD/source:$PATH" ./tests/xlnt.test.exe
+      - when:
+          condition:
+            equal: ["ON", << parameters.samples >>]
+          steps:
+            - run: ./samples/sample-decrypt
+            - run: ./samples/sample-img2xlsx ./samples/data/penguin.jpg img.xlsx
+            - run: ./samples/sample-documentation
+      - when:
+          condition:
+            equal: ["ON", << parameters.benchmarks >>]
+          steps:
+            - run: ./benchmarks/benchmark-styles
+            - run: ./benchmarks/benchmark-writer
+
+
   build-macos:
     macos:
       xcode: 27.2.0
@@ -526,6 +598,45 @@ workflows:
           benchmarks: "OFF"
           requires:
             - tests-gcc-sanitize-all # prevent building windows in case of gcc failures, as windows builds are more expensive
+          filters:
+            branches:
+              ignore: gh-pages
+
+      - build-mingw-native:
+          name: tests-mingw-gcc-latest
+          mingw-version: "16.2.0"
+          mingw-bin: "C:/ProgramData/mingw64/mingw64/bin"
+          cxx-ver: "26"
+          matrix:
+            alias: tests-mingw-gcc-latest-all
+            parameters:
+              build-type:
+                - Release
+                - Debug
+              static:
+                - "ON"
+                - "OFF"
+              skip-internal-tests:
+                - "ON"
+                - "OFF"
+            exclude:
+              # Exclude {static: ON, skip-internal-tests: ON} subset
+              - { static: "ON", skip-internal-tests: "ON", build-type: Debug }
+              - { static: "ON", skip-internal-tests: "ON", build-type: Release }
+          requires:
+            - tests-gcc7-cmake3.2-all # prevent building windows in case of gcc failures, as windows builds are more expensive
+          filters:
+            branches:
+              ignore: gh-pages
+
+      - build-mingw-native:
+          name: tests-mingw-gcc8.5
+          mingw-version: "8.5.0" # GCC 8.5 is the last series whose libstdc++ does not define _GLIBCXX_HAVE__WFOPEN (added in GCC 9).
+          build-type: Release
+          static: "ON"
+          skip-internal-tests: "OFF"
+          requires:
+            - tests-gcc7-cmake3.2-all # prevent building windows in case of gcc failures, as windows builds are more expensive
           filters:
             branches:
               ignore: gh-pages

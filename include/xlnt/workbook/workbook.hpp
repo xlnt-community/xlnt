@@ -34,7 +34,7 @@
 #include <vector>
 
 #include <xlnt/xlnt_config.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
   #include <string_view>
@@ -568,12 +568,20 @@ public:
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     void save(const std::string &filename) const;
 
     /// <summary>
     /// Serializes the workbook into an XLSX file encrypted with the given password
     /// and loads the bytes into a file named filename.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     void save(const std::string &filename, const std::string &password) const;
 
@@ -581,17 +589,25 @@ public:
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     void save(std::u8string_view filename) const;
 
     /// <summary>
     /// Serializes the workbook into an XLSX file encrypted with the given password
     /// and loads the bytes into a file named filename.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     void save(std::u8string_view filename, std::u8string_view password) const;
 #endif
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     /// <summary>
     /// Serializes the workbook into an XLSX file and saves the data into a file
     /// named filename.
@@ -676,6 +692,10 @@ public:
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// If the file does not exist at the specified path, or is empty/malformed, an xlnt::invalid_file exception will be thrown.
     /// If the file is valid but uses features not yet supported by XLNT which cannot be ignored/skipped, an xlnt::unsupported exception will be thrown.
     /// If the workbook requires a password (which is not provided), an xlnt::invalid_password will be thrown.
@@ -685,6 +705,10 @@ public:
     /// <summary>
     /// Interprets file with the given filename as an XLSX file encrypted with the
     /// given password and sets the content of this workbook to match that file.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// If the file does not exist at the specified path, or is empty/malformed, an xlnt::invalid_file exception will be thrown.
     /// If the file is valid but uses features not yet supported by XLNT which cannot be ignored/skipped, an xlnt::unsupported exception will be thrown.
     /// If the specified password is invalid, an xlnt::invalid_password will be thrown.
@@ -695,6 +719,10 @@ public:
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// If the file does not exist at the specified path, or is empty/malformed, an xlnt::invalid_file exception will be thrown.
     /// If the file is valid but uses features not yet supported by XLNT which cannot be ignored/skipped, an xlnt::unsupported exception will be thrown.
     /// If the workbook requires a password (which is not provided), an xlnt::invalid_password will be thrown.
@@ -704,6 +732,10 @@ public:
     /// <summary>
     /// Interprets file with the given filename as an XLSX file encrypted with the
     /// given password and sets the content of this workbook to match that file.
+    /// On Windows, the filename is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// If the file does not exist at the specified path, or is empty/malformed, an xlnt::invalid_file exception will be thrown.
     /// If the file is valid but uses features not yet supported by XLNT which cannot be ignored/skipped, an xlnt::unsupported exception will be thrown.
     /// If the specified password is invalid, an xlnt::invalid_password will be thrown.
@@ -712,7 +744,7 @@ public:
 #endif
 
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
     /// <summary>
     /// Interprets file with the given filename as an XLSX file and sets
     /// the content of this workbook to match that file.

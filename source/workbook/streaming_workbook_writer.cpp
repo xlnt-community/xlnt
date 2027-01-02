@@ -80,7 +80,16 @@ void streaming_workbook_writer::open(const std::string &filename)
     open(*stream_);
 }
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(U8_STRING_VIEW)
+void streaming_workbook_writer::open(std::u8string_view filename)
+{
+    stream_.reset(new std::ofstream());
+    xlnt::detail::open_stream(static_cast<std::ofstream &>(*stream_), filename);
+    open(*stream_);
+}
+#endif
+
+#if XLNT_HAS_FEATURE(FSTREAM_WIDE_OPEN)
 void streaming_workbook_writer::open(const std::wstring &filename)
 {
     stream_.reset(new std::ofstream());
@@ -92,7 +101,7 @@ void streaming_workbook_writer::open(const std::wstring &filename)
 void streaming_workbook_writer::open(const xlnt::path &filename)
 {
     stream_.reset(new std::ofstream());
-    xlnt::detail::open_stream(static_cast<std::ofstream &>(*stream_), filename.string());
+    xlnt::detail::open_stream(static_cast<std::ofstream &>(*stream_), filename);
     open(*stream_);
 }
 

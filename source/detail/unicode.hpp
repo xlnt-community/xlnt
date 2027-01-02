@@ -26,7 +26,7 @@
 
 #include <string>
 
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 #include <detail/xlnt_config_impl.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)

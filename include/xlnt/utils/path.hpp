@@ -29,7 +29,7 @@
 #include <vector>
 
 #include <xlnt/xlnt_config.hpp>
-#include <xlnt/internal/features.hpp>
+#include <xlnt/utils/environment.hpp>
 
 #if XLNT_HAS_INCLUDE(<string_view>) && XLNT_HAS_FEATURE(U8_STRING_VIEW)
   #include <string_view>
@@ -55,22 +55,45 @@ public:
 
     /// <summary>
     /// Counstruct a path from a string representing the path.
+    /// On Windows, the string is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     explicit path(const std::string &path_string);
 
     /// <summary>
     /// Construct a path from a string with an explicit directory seprator.
+    /// On Windows, the string is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     path(const std::string &path_string, char sep);
+
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
+    /// <summary>
+    /// Counstruct a path from a wstring representing the path.
+    /// </summary>
+    explicit path(const std::wstring &path_string);
+#endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
     /// <summary>
     /// Counstruct a path from a string representing the path.
+    /// On Windows, the string is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     explicit path(std::u8string_view path_string);
 
     /// <summary>
     /// Construct a path from a string with an explicit directory seprator.
+    /// On Windows, the string is expected to be encoded as UTF-8 and will be converted internally
+    /// to UTF-16 before opening, so that files with special Unicode characters
+    /// outside of the global language locale can be opened without issues.
+    /// For more details on Unicode paths, please read README.md.
     /// </summary>
     path(std::u8string_view path_string, char sep);
 #endif
@@ -128,7 +151,7 @@ public:
     /// </summary>
     const std::string &string() const;
 
-#ifdef _MSC_VER
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
     /// <summary>
     /// Create a wstring representing this path separated by the provided
     /// separator or the system-default separator if not provided.
@@ -176,6 +199,7 @@ public:
     /// <summary>
     /// Open the file pointed to by this path and return a string containing
     /// the files contents.
+    /// If the file does not exist at the specified path, an xlnt::invalid_file exception will be thrown.
     /// </summary>
     std::string read_contents() const;
 
@@ -185,6 +209,13 @@ public:
     /// Append the provided part to this path and return the result.
     /// </summary>
     path append(const std::string &to_append) const;
+
+#if XLNT_HAS_FEATURE(WSTRING_PATHS)
+    /// <summary>
+    /// Append the provided part to this path and return the result.
+    /// </summary>
+    path append(const std::wstring &to_append) const;
+#endif
 
 #if XLNT_HAS_FEATURE(U8_STRING_VIEW)
     /// <summary>
