@@ -102,7 +102,7 @@
 ///  - NATIVE_WINDOWS: returns whether the environment is native Windows (no Cygwin or MSYS)
 ///  - CPP_LIB_WIDE_CHARS: returns whether the C++ Standard Library was built with wide-character support (std::wstring, wide streams)
 ///  - FSTREAM_WIDE_OPEN_PROVIDED: returns whether wide strings (wchar_t* or std::wstring) are provided for use with std::fstream::open
-#define XLNT_HAS_FEATURE(feature) (1/XLNT_DETAIL_FEATURE_##feature == 1)
+
 
 // Note: the first check ensures that a compiler partially implementing C++17 but implementing std::to_chars
 // would be detected correctly, as long as the C++20 feature test macros are implemented. The second check
